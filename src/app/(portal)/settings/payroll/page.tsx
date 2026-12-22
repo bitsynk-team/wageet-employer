@@ -79,6 +79,16 @@ export default function PayrollSettingsPage() {
         </div>
       </section>
 
+      <section className="mt-4 rounded-2xl border border-[#e6ebe4] bg-white p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-[#162e25]">Salary payments</h2>
+            <p className="mt-1 text-sm text-[#4e6358]">Choose who pays employees and how to apply early withdrawals.</p>
+          </div>
+          <Link href="/settings/payroll/payments" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-3 text-sm font-medium text-[#162e25]">Manage</Link>
+        </div>
+      </section>
+
       {payroll.frequency === "Weekly" ? (
         <WeeklyCard onChange={() => setWeekOpen(true)} />
       ) : payroll.frequency === "Daily" ? (

@@ -13,6 +13,8 @@ export default function GetStartedPage() {
   const portal = usePortal();
   const progress = setupProgress(portal);
   const [open, setOpen] = useState<SectionId | null>("organisation");
+  const [source, setSource] = useState(portal.salarySource);
+  const [finalAmounts, setFinalAmounts] = useState(portal.salaryFinal);
   const organisationDone = [progress.details, progress.payroll, progress.policy].filter(Boolean).length;
   const employeeDone = [progress.invited, progress.banks].filter(Boolean).length;
   const earningsDone = [progress.records, progress.funded].filter(Boolean).length;
@@ -72,6 +74,57 @@ export default function GetStartedPage() {
             hideAction={progress.funded}
           />
         </Section>
+
+        <section className="w-full rounded-2xl border border-[#e4e4e7] bg-white p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-[#162e25]">Salary Payments</p>
+              <p className="mt-1 text-sm text-[#526459]">
+                {portal.salaryEnabled ? "Wageet pays approved salaries on payday." : portal.salarySetupStarted ? "Wageet pays the remaining balance on payday." : "Pay salaries yourself. You can switch to Wageet in Payroll schedule."}
+              </p>
+            </div>
+            <span className={`rounded-full px-2 py-1 text-xs font-medium ${portal.salaryEnabled ? "bg-[#e7f6ee] text-[#17803d]" : "bg-[#f4f5ef] text-[#526459]"}`}>
+              {portal.salaryEnabled ? "Enabled" : portal.salarySetupStarted ? "In progress" : "Skipped"}
+            </span>
+          </div>
+          {portal.salaryEnabled ? (
+            <Link href="/settings/payroll/payments" className="mt-3 inline-flex h-9 items-center rounded-lg border border-[#dce4de] px-3 text-sm font-medium text-[#162e25]">View settings</Link>
+          ) : portal.salarySetupStarted ? (
+            <div className="mt-3">
+              <div className="flex justify-end">
+                <button type="button" className="text-sm font-medium text-[#162e25]" onClick={() => portal.skipSalarySetup()}>Skip for now</button>
+              </div>
+              <div className="mt-3 rounded-xl bg-[#f7f8f4] p-4">
+                <p className="text-sm font-medium text-[#162e25]">Where will take-home pay come from?</p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <Choice selected={source === "api"} title="Acme payroll API" onClick={() => setSource("api")} />
+                  <Choice selected={source === "file"} title="Upload Excel or CSV" onClick={() => setSource("file")} />
+                </div>
+                <p className="mt-2 text-sm text-[#4e6358]">{source === "file" ? "Upload one file per cycle using employee IDs and pay after tax and pension." : "Wageet imports pay after tax and pension from your connected payroll."}</p>
+                <label className="mt-3 flex items-start gap-2 text-sm text-[#162e25]">
+                  <input type="checkbox" className="mt-1 size-4 accent-[#216746]" checked={finalAmounts} onChange={(event) => setFinalAmounts(event.target.checked)} />
+                  <span>
+                    <span className="font-medium">My payroll already deducts Wageet withdrawals</span>
+                    <span className="mt-1 block text-[#4e6358]">{finalAmounts ? "Wageet pays the supplied amounts without deducting withdrawals again." : "Wageet subtracts only withdrawals employees have received."}</span>
+                  </span>
+                </label>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span className="text-[#4e6358]">Sole payroll approver</span>
+                  <span className="font-medium text-[#162e25]">{portal.approver} · {portal.approver === "Shai Hulud" ? "Workspace owner" : "Finance admin"}</span>
+                </div>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="rounded-lg bg-[#fff4e8] px-3 py-2 text-sm text-[#9a6700]">Only Wageet should send these salaries.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="inline-flex h-9 items-center rounded-lg border border-[#dce4de] bg-white px-3 text-sm font-medium" onClick={() => portal.startSalarySetup()}>Finish later</button>
+                    <button type="button" className="inline-flex h-9 items-center rounded-lg bg-[#153a2b] px-3 text-sm font-medium text-white" onClick={() => portal.saveSalarySetup({ source, finalAmounts })}>Enable salary payments</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="mt-3 inline-flex h-9 items-center rounded-lg border border-[#dce4de] px-3 text-sm font-medium text-[#162e25]" onClick={() => { portal.setSalaryPayer("wageet"); portal.startSalarySetup(); }}>Set up payments</button>
+          )}
+        </section>
       </div>
       <SupportLine />
     </div>
@@ -109,6 +162,15 @@ function Section({
       </button>
       {expanded ? <div className="border-t border-[#dce4de] px-5 py-2">{children}</div> : null}
     </section>
+  );
+}
+
+function Choice({ selected, title, onClick }: { selected: boolean; title: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm ${selected ? "border-[#216746] bg-[#f4faf6] font-medium text-[#162e25]" : "border-[#e4e4e7] bg-white text-[#4e6358]"}`}>
+      <span className={`size-3.5 shrink-0 rounded-full border ${selected ? "border-[#216746] bg-[#216746]" : "border-[#c5cdc8]"}`} />
+      {title}
+    </button>
   );
 }
 

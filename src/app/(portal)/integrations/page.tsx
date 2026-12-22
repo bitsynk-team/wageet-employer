@@ -39,7 +39,7 @@ export default function IntegrationsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">Integrations</h1>
-          <p className="mt-1 text-sm text-[#4e6358]">Connect your payroll tools and keep earnings up to date.</p>
+          <p className="mt-1 text-sm text-[#4e6358]">Connect work records and manage payroll deductions or salary payments.</p>
         </div>
         <DarkButton href="/integrations/add">
           <IntIcon name="plus" />
@@ -86,8 +86,8 @@ export default function IntegrationsPage() {
         </div>
       </div>
 
-      <h2 className="mt-6 font-semibold text-[#162e25]">{heading}</h2>
-      <p className="text-sm text-[#4e6358]">{description}</p>
+      <h2 className="mt-6 font-semibold text-[#162e25]">{filter === "All sources" && !query.trim() ? "Work record sources" : heading}</h2>
+      <p className="text-sm text-[#4e6358]">{filter === "All sources" && !query.trim() ? "Approved work records update earned pay during the payroll cycle." : description}</p>
       {items.length === 0 ? (
         <div className="mt-4 rounded-2xl border border-dashed border-[#e4e4e7] px-4 py-10 text-center">
           <p className="font-medium text-[#162e25]">{filter === "Connected" ? "No connected sources" : filter === "Not connected" ? "All automated sources are connected" : "No sources"}</p>
@@ -117,6 +117,19 @@ export default function IntegrationsPage() {
           ))}
         </div>
       )}
+
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+        <article className="rounded-2xl border border-[#e4e4e7] p-4">
+          <h2 className="font-semibold text-[#162e25]">Payroll deductions</h2>
+          <p className="mt-1 text-sm text-[#4e6358]">Send withdrawals by API or file when your organisation pays salaries.</p>
+          <Link href="/integrations/payroll-deductions" className="mt-4 inline-flex h-10 items-center rounded-lg border border-[#e4e4e7] px-3 text-sm font-medium text-[#162e25]">View deductions</Link>
+        </article>
+        <article className="rounded-2xl border border-[#e4e4e7] p-4">
+          <h2 className="font-semibold text-[#162e25]">Salary payments by Wageet</h2>
+          <p className="mt-1 text-sm text-[#4e6358]">Share approved net pay by API or spreadsheet. Wageet pays the balance.</p>
+          <Link href="/integrations/salary-payments" className="mt-4 inline-flex h-10 items-center rounded-lg border border-[#e4e4e7] px-3 text-sm font-medium text-[#162e25]">Payment setup</Link>
+        </article>
+      </div>
 
       <section className="mt-6 overflow-hidden rounded-2xl border border-[#e4e4e7]">
         <div className="px-4 py-3">

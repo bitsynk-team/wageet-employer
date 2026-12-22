@@ -28,7 +28,16 @@ const mainNav = [
     ],
   },
   { href: "/integrations", label: "Integrations", icon: "link" },
-  { href: "/transactions", label: "Transactions", icon: "invoice" },
+  { href: "/payroll", label: "Payroll", icon: "payroll" },
+  {
+    href: "/transactions",
+    label: "Transactions",
+    icon: "invoice",
+    children: [
+      { href: "/transactions/salaries", label: "Salary payments" },
+      { href: "/transactions", label: "Employee withdrawals" },
+    ],
+  },
   { href: "/access-policy", label: "Access Policy", icon: "shield" },
   { href: "/roles", label: "Roles & Permission", icon: "briefcase" },
 ] as const;
@@ -99,6 +108,8 @@ function childIsActive(href: string, pathname: string, search: string) {
   if (url.pathname === "/employees") return pathname.startsWith("/employees") && !search.includes("invite=1");
   if (url.searchParams.get("add") === "1") return pathname.startsWith("/work-records/all") && search.includes("add=1");
   if (url.pathname === "/work-records/all") return pathname.startsWith("/work-records/all") && !search.includes("add=1");
+  if (url.pathname === "/transactions/salaries") return pathname.startsWith("/transactions/salaries");
+  if (url.pathname === "/transactions") return pathname.startsWith("/transactions") && !pathname.startsWith("/transactions/salaries");
   return pathname === url.pathname;
 }
 
@@ -171,7 +182,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <p className={cn("px-5 pt-3 text-[10px] tracking-[0.4px] text-[#adb1b1] uppercase", portal.collapsed && "sr-only")}>Main menu</p>
         <nav aria-label="Main menu" className="flex flex-col gap-0.5 p-3">
           {mainNav.map((item) => {
-            const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
+            const active = item.href === "/payroll"
+              ? pathname.startsWith("/payroll") || pathname.startsWith("/dashboard/payroll-close")
+              : pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
             return (
               <div key={item.href}>
                 <NavLink
@@ -371,6 +384,7 @@ function SignOutDialog({ onClose, onConfirm }: { onClose: () => void; onConfirm:
 function sectionFor(pathname: string) {
   if (pathname.startsWith("/employees")) return "/employees";
   if (pathname.startsWith("/work-records")) return "/work-records";
+  if (pathname.startsWith("/transactions")) return "/transactions";
   return null;
 }
 
@@ -378,13 +392,15 @@ function titleFor(pathname: string) {
   if (pathname.startsWith("/dashboard/notifications")) return "Notifications";
   if (pathname.startsWith("/dashboard/add-funds")) return "Earnings & funding";
   if (pathname.startsWith("/dashboard/payroll-close")) return "Payroll close";
+  if (pathname.startsWith("/payroll")) return "Payroll runs";
   if (pathname.startsWith("/dashboard")) return "Dashboard";
   if (pathname.startsWith("/get-started")) return "Get Started";
   if (pathname.startsWith("/employees/")) return "Employees / Employee details";
   if (pathname.startsWith("/employees")) return "Employees";
   if (pathname.startsWith("/work-records")) return "Work records";
   if (pathname.startsWith("/integrations")) return "Integrations";
-  if (pathname.startsWith("/transactions")) return "Transactions";
+  if (pathname.startsWith("/transactions/salaries")) return "Salary payments";
+  if (pathname.startsWith("/transactions")) return "Employee withdrawals";
   if (pathname.startsWith("/access-policy")) return "Access policy";
   if (pathname.startsWith("/roles")) return "Roles & permissions";
   if (pathname.startsWith("/settings")) return "Settings";
