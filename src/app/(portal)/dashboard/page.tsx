@@ -93,7 +93,7 @@ export default function DashboardPage() {
           {cycleOpen ? (
             <div className="rounded-xl bg-[#f4f5ef] px-3 py-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-[#162e25]">Payroll cycle</p>
+                <p className="text-sm font-semibold text-[#162e25]">November payroll</p>
                 <div className="flex items-center gap-1.5">
                   <button type="button" className="inline-flex items-center gap-1 text-[13px] font-medium text-[#1a6849]" onClick={() => setCycleOpen(false)}>
                     View cycle
@@ -101,7 +101,7 @@ export default function DashboardPage() {
                   </button>
                   <Link href="/dashboard/payroll-close" className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#dfe5dd] bg-white px-2.5 text-[13px] font-medium text-[#113829]">
                     <DashIcon name="calendar" className="size-[15px]" />
-                    Review payroll close
+                    Review deductions
                   </Link>
                 </div>
               </div>
@@ -181,7 +181,7 @@ export default function DashboardPage() {
         <section className="rounded-[18px] border border-[#dfe5df] p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-[#162e25]">Recent activity</h2>
-            <Link href="/transactions" className="text-sm font-medium text-[#1a6849]">View all transactions ›</Link>
+            <Link href="/transactions" className="text-sm font-medium text-[#1a6849]">View withdrawals ›</Link>
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex rounded-full bg-[#f4f5ef] p-1 text-sm">

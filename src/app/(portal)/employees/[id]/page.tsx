@@ -34,6 +34,8 @@ function EmployeeDetail() {
   const [bankOpen, setBankOpen] = useState(false);
   const [receipt, setReceipt] = useState<Withdrawal | null>(null);
   const [emailOpen, setEmailOpen] = useState(false);
+  const [cycle, setCycle] = useState("November 2026");
+  const [cycleOpen, setCycleOpen] = useState(false);
 
   if (!person) {
     return (
@@ -59,9 +61,9 @@ function EmployeeDetail() {
     );
   }
 
-  const money = figures(person);
+  const money = figures(person, cycle);
   const initials = person.name.split(" ").map((part) => part[0]).slice(0, 2).join("");
-  const withdrawals = person.id === "ada" ? adaWithdrawals : [];
+  const withdrawals = person.id === "ada" ? cycleWithdrawals(cycle) : [];
 
   return (
     <div className="px-4 py-4">
@@ -85,11 +87,20 @@ function EmployeeDetail() {
         <div className="mt-4 space-y-4">
           <section className="rounded-2xl bg-[#f6f7f4] p-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold text-[#0f2a1f]">Withdrawal eligibility</h2>
-              <span className="text-xs text-[#526459]">1–30 October 2026</span>
+              <h2 className="font-semibold text-[#0f2a1f]">{cycle === "November 2026" ? "Withdrawal eligibility" : "Withdrawal summary"}</h2>
+              <div className="relative">
+                <button type="button" className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#dce4de] bg-white px-2 text-xs text-[#162e25]" onClick={() => setCycleOpen((open) => !open)}>{cycle}</button>
+                {cycleOpen ? (
+                  <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-[#e4e4e7] bg-white p-1 shadow-lg">
+                    {["November 2026", "October 2026", "September 2026"].map((item) => (
+                      <button key={item} type="button" className="block w-full rounded-md px-2 py-1.5 text-left text-xs hover:bg-[#f4f6f3]" onClick={() => { setCycle(item); setCycleOpen(false); }}>{item}</button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-4">
-              <Metric label="Available now" value={naira(money.available)} mint />
+              <Metric label={cycle === "November 2026" ? "Available now" : "Unused allowance"} value={naira(money.available)} mint />
               <Metric label="Confirmed earnings" value={naira(money.confirmed)} />
               <Metric label="Already accessed" value={naira(money.accessed)} />
               <Metric label="Pending withdrawals" value={money.pending === 0 ? "₦0" : naira(money.pending)} />
@@ -102,7 +113,7 @@ function EmployeeDetail() {
                 <Row label="Employer allowance · 60%" value={naira(money.allowance)} />
                 <Row label="Personal withdrawal limit" value={money.limit} />
                 <Row label="After withdrawals and pending amounts" value={naira(money.after)} />
-                <Row label="Available to withdraw" value={naira(money.withdraw)} />
+                <Row label={cycle === "November 2026" ? "Available to withdraw" : "Unused at close"} value={naira(money.withdraw)} />
                 <Row label="Minimum tenure" value={money.tenure} />
               </dl>
               <p className={cn("mt-3 rounded-lg px-3 py-2 text-sm", money.eligible ? "bg-[#e7f6ee] text-[#17803d]" : "bg-[#fff4e8] text-[#9a6700]")}>
@@ -139,9 +150,9 @@ function EmployeeDetail() {
       ) : (
         <section className="mt-4 rounded-2xl border border-[#e7ebe4] p-4">
           <h2 className="font-semibold text-[#0f2a1f]">Withdrawal history</h2>
-          <p className="text-sm text-[#526459]">{portal.workspaceName} · October 2026</p>
+          <p className="text-sm text-[#526459]">{portal.workspaceName} · {cycle}</p>
           {withdrawals.length === 0 ? (
-            <p className="mt-6 text-sm text-[#526459]">No withdrawals for this workplace yet.</p>
+            <p className="mt-6 text-sm text-[#526459]">{cycle === "September 2026" ? "No withdrawals were requested in September 2026." : "No withdrawals for this workplace yet."}</p>
           ) : (
             <div className="mt-3 max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
               <table className="w-full min-w-[640px] text-left text-sm">
@@ -348,7 +359,7 @@ function Receipt({ person, item, onClose }: { person: Employee; item: Withdrawal
   const failed = item.status === "Failed";
   return (
     <Dialog title="Withdrawal details" onClose={onClose}>
-      <p className="text-sm text-[#526459]">{portal.workspaceName} · October 2026</p>
+      <p className="text-sm text-[#526459]">{portal.workspaceName} · {item.cycle}</p>
       <dl className="mt-3 text-sm">
         <Row label="Employee" value={person.name} />
         <Row label="Transaction reference" value={item.reference} />
@@ -412,22 +423,41 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-type Withdrawal = { reference: string; requested: string; status: "Successful" | "Failed"; amount: number };
+type Withdrawal = { reference: string; requested: string; status: "Successful" | "Failed"; amount: number; cycle: string };
 
-const adaWithdrawals: Withdrawal[] = [
-  { reference: "WGT-ACM-1042", requested: "10 Oct · 10:42 am", status: "Successful", amount: 12000 },
-  { reference: "WGT-ACM-0508", requested: "05 Oct · 2:18 pm", status: "Failed", amount: 5000 },
+const adaOctober: Withdrawal[] = [
+  { reference: "WGT-ACM-1042", requested: "10 Oct · 10:42 am", status: "Successful", amount: 12000, cycle: "October 2026" },
+  { reference: "WGT-ACM-0508", requested: "05 Oct · 2:18 pm", status: "Failed", amount: 5000, cycle: "October 2026" },
+  { reference: "WGT-ACM-0317", requested: "03 Oct · 9:11 am", status: "Successful", amount: 12400, cycle: "October 2026" },
 ];
 
-function figures(person: Employee) {
+const adaNovember: Withdrawal[] = [
+  { reference: "WGT-009258", requested: "25 Nov 2026", status: "Successful", amount: 24000, cycle: "November 2026" },
+  { reference: "WGT-009211", requested: "15 Nov 2026", status: "Successful", amount: 36000, cycle: "November 2026" },
+];
+
+function cycleWithdrawals(cycle: string) {
+  if (cycle === "November 2026") return adaNovember;
+  if (cycle === "October 2026") return adaOctober;
+  return [];
+}
+
+function figures(person: Employee, cycle = "November 2026") {
   if (person.status === "Inactive") {
     return { available: 0, confirmed: 0, accessed: 0, pending: 0, allowance: 0, limit: "Full employer allowance", after: 0, withdraw: 0, tenure: "Access ended", eligible: false, note: "Workplace access has ended." };
   }
   if (person.account === "Missing") {
     return { available: 0, confirmed: 80000, accessed: 0, pending: 0, allowance: 48000, limit: "50% of ₦48,000 = ₦24,000", after: 0, withdraw: 0, tenure: "30-day requirement met", eligible: false, note: "A verified receiving account is required before withdrawal." };
   }
+  if (cycle === "September 2026") {
+    return { available: 0, confirmed: 0, accessed: 0, pending: 0, allowance: 0, limit: "Not applicable", after: 0, withdraw: 0, tenure: "30-day requirement met", eligible: false, note: "No earnings were recorded for early access this cycle." };
+  }
+  if (cycle === "October 2026") {
+    if (person.id === "ada") return { available: 35600, confirmed: 100000, accessed: 24400, pending: 0, allowance: 60000, limit: "Full employer allowance", after: 35600, withdraw: 35600, tenure: "30-day requirement met", eligible: false, note: "This pay cycle is closed." };
+    return { available: 18000, confirmed: 50000, accessed: 12000, pending: 0, allowance: 30000, limit: "Full employer allowance", after: 18000, withdraw: 18000, tenure: "30-day requirement met", eligible: false, note: "This pay cycle is closed." };
+  }
   if (person.id === "ada") {
-    return { available: 35600, confirmed: 100000, accessed: 24400, pending: 0, allowance: 60000, limit: "Full employer allowance", after: 35600, withdraw: 35600, tenure: "30-day requirement met", eligible: true, note: "" };
+    return { available: 12000, confirmed: 120000, accessed: 60000, pending: 0, allowance: 72000, limit: "Full employer allowance", after: 12000, withdraw: 12000, tenure: "30-day requirement met", eligible: true, note: "" };
   }
   return { available: 18000, confirmed: 50000, accessed: 12000, pending: 0, allowance: 30000, limit: "Full employer allowance", after: 18000, withdraw: 18000, tenure: "30-day requirement met", eligible: true, note: "" };
 }

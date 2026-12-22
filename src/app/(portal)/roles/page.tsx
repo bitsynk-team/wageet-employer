@@ -20,6 +20,9 @@ export default function RolesPage() {
   const [invite, setInvite] = useState({ email: "", employeeId: "", roleId: portal.roles.find((item) => item.id !== "owner")?.id ?? "" });
   const [error, setError] = useState("");
   const [nextRole, setNextRole] = useState("");
+  const [approverOpen, setApproverOpen] = useState(false);
+  const [pendingApprover, setPendingApprover] = useState<"Shai Hulud" | "Bola Adebayo" | null>(null);
+  const [approverNotice, setApproverNotice] = useState("");
   const member = portal.team.find((item) => item.id === manageId);
   const removing = portal.team.find((item) => item.id === removeId);
   const assignableRoles = portal.roles.filter((item) => item.id !== "owner");
@@ -69,6 +72,18 @@ export default function RolesPage() {
           <button key={item} type="button" onClick={() => setTab(item)} className={`-mb-px border-b-2 pb-2 text-sm ${tab === item ? "border-[#153a2b] font-medium text-[#162e25]" : "border-transparent text-[#71717a]"}`}>{item}</button>
         ))}
       </div>
+
+      {tab === "Roles" ? (
+        <section className="mt-5 flex flex-col gap-3 rounded-2xl border border-[#e4e4e7] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-[#162e25]">Payroll approver</p>
+            <p className="text-sm text-[#4e6358]">{portal.approver} · {portal.approver === "Shai Hulud" ? "Workspace owner" : "Finance admin"}</p>
+            <p className="mt-1 text-sm text-[#4e6358]">Only this person can approve salary payments. Only the workspace owner can reassign approval. Roles do not grant it.</p>
+            {approverNotice ? <p className="mt-2 text-sm text-[#17803d]">{approverNotice}</p> : null}
+          </div>
+          <button type="button" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] px-3 text-sm font-medium" onClick={() => setApproverOpen(true)}>Change approver</button>
+        </section>
+      ) : null}
 
       {tab === "Roles" ? (
         <section className="mt-5">
@@ -248,6 +263,38 @@ export default function RolesPage() {
             </DialogActions>
           </div>
         ) : null}
+      </Modal>
+      <Modal sheet open={approverOpen} title="Choose the payroll approver" description="Choose one administrator. The current approver is marked with a tick." onClose={() => setApproverOpen(false)}>
+        <div className="space-y-2">
+          {([
+            ["Shai Hulud", "Workspace owner"],
+            ["Bola Adebayo", "Finance admin"],
+          ] as const).map(([name, role]) => (
+            <button
+              key={name}
+              type="button"
+              className="flex w-full items-center justify-between rounded-xl border border-[#dfe5df] px-3 py-3 text-left"
+              onClick={() => { if (name === portal.approver) { setApproverOpen(false); return; } setApproverOpen(false); setPendingApprover(name); }}
+            >
+              <span>
+                <span className="block text-sm font-medium text-[#162e25]">{name}</span>
+                <span className="block text-xs text-[#526459]">{role}</span>
+              </span>
+              {portal.approver === name ? <span className="text-sm text-[#216746]">✓</span> : null}
+            </button>
+          ))}
+        </div>
+      </Modal>
+      <Modal sheet open={Boolean(pendingApprover)} title="Change payroll approver?" description={`${pendingApprover} will be the only person who can approve salary payments. This change applies to unapproved runs.`} onClose={() => setPendingApprover(null)}>
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" className={quietButton} onClick={() => setPendingApprover(null)}>Cancel</button>
+          <button type="button" className={primaryButton} onClick={() => {
+            if (!pendingApprover) return;
+            portal.setApprover(pendingApprover);
+            setApproverNotice(`${pendingApprover} is now the sole payroll approver. This change applies to unapproved runs. Previous approvals stay in place.`);
+            setPendingApprover(null);
+          }}>Confirm change</button>
+        </div>
       </Modal>
     </div>
   );

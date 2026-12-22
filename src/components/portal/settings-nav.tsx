@@ -17,7 +17,7 @@ export function SettingsNav() {
   return (
     <nav aria-label="Account settings" className="flex gap-2 overflow-x-auto lg:flex-col">
       {links.map((link) => {
-        const active = pathname === link.href;
+        const active = link.href === "/settings/payroll" ? pathname.startsWith("/settings/payroll") : pathname === link.href;
         return (
           <Link key={link.href} href={link.href} className={cn("inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm whitespace-nowrap", active ? "bg-[#e7f3ee] font-medium text-[#153a2b]" : "text-[#526459] hover:bg-[#f8f8f8]")}>
             <img src={link.icon} alt="" className="size-4" />

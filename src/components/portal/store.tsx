@@ -21,6 +21,7 @@ import {
   workspace,
 } from "@/lib/mock-data";
 import type { Delivery, Employee, FundingPhase, IntegrationSource, InvitationResult, MonthException, Notice, Organisation, Payroll, PeriodException, PermissionSet, Policy, Profile, Role, RoleAccess, SetupBank, SupportRequest, TeamMember, Transaction, WorkRecord } from "@/lib/types";
+import type { DeductionDelivery, PayrollPhase, SalaryPayer, SalarySource } from "@/lib/salary-data";
 
 type Toast = { message: string } | null;
 
@@ -125,6 +126,30 @@ type PortalStore = {
   confirmFunding: () => void;
   completeFunding: (amount?: number) => void;
   expireFunding: () => void;
+  salaryPayer: SalaryPayer;
+  salarySource: SalarySource;
+  salaryFinal: boolean;
+  salaryEnabled: boolean;
+  deductionDelivery: DeductionDelivery;
+  payrollPhase: PayrollPhase;
+  approver: "Shai Hulud" | "Bola Adebayo";
+  setSalaryPayer: (value: SalaryPayer) => void;
+  saveSalarySetup: (input: { source: SalarySource; finalAmounts?: boolean }) => void;
+  setDeductionDelivery: (value: DeductionDelivery) => void;
+  setApprover: (value: "Shai Hulud" | "Bola Adebayo") => void;
+  downloadDeductions: () => void;
+  confirmPayrollReport: () => void;
+  approveSalaries: () => void;
+  startSalaryProcessing: () => void;
+  failSalaryPayment: () => void;
+  retrySalaryPayment: () => void;
+  cancelSalarySchedule: () => void;
+  setPayrollPhase: (value: PayrollPhase) => void;
+  femiMatched: boolean;
+  matchFemi: () => void;
+  salarySetupStarted: boolean;
+  startSalarySetup: () => void;
+  skipSalarySetup: () => void;
 };
 
 const PortalContext = createContext<PortalStore | null>(null);
@@ -165,6 +190,15 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const [recordsSubmitted, setRecordsSubmitted] = useState(false);
   const [fundingPhase, setFundingPhase] = useState<FundingPhase>("idle");
   const [fundingAmount, setFundingAmount] = useState(0);
+  const [salaryPayer, setSalaryPayerState] = useState<SalaryPayer>("organisation");
+  const [salarySource, setSalarySource] = useState<SalarySource>("api");
+  const [salaryFinal, setSalaryFinal] = useState(false);
+  const [salaryEnabled, setSalaryEnabled] = useState(false);
+  const [deductionDelivery, setDeductionDeliveryState] = useState<DeductionDelivery>("file");
+  const [payrollPhase, setPayrollPhase] = useState<PayrollPhase>("ready");
+  const [approver, setApproverState] = useState<"Shai Hulud" | "Bola Adebayo">("Shai Hulud");
+  const [femiMatched, setFemiMatched] = useState(true);
+  const [salarySetupStarted, setSalarySetupStarted] = useState(false);
   const [setupBanks, setSetupBanks] = useState<SetupBank[]>([
     { email: "ada@acmefoods.com", invitation: "Invitation sent", details: "Not provided", bankStatus: "Not added" },
     { email: "sam@acmefoods.com", invitation: "Invitation sent", details: "Access Bank · •••• 6791", bankStatus: "Verification failed" },
@@ -624,6 +658,74 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setToast({ message: "Your bank confirmed the deposit." });
       },
       expireFunding: () => setFundingPhase("expired"),
+      salaryPayer,
+      salarySource,
+      salaryFinal,
+      salaryEnabled,
+      deductionDelivery,
+      payrollPhase,
+      approver,
+      setSalaryPayer: (value) => {
+        setSalaryPayerState(value);
+        if (value === "organisation") {
+          setSalaryEnabled(false);
+          setPayrollPhase("ready");
+        } else {
+          setSalarySetupStarted(true);
+          setPayrollPhase(salaryEnabled ? "approval" : "ready");
+        }
+      },
+      saveSalarySetup: ({ source, finalAmounts = false }) => {
+        setSalaryPayerState("wageet");
+        setSalarySource(source);
+        setSalaryFinal(finalAmounts);
+        setSalaryEnabled(true);
+        setSalarySetupStarted(true);
+        setPayrollPhase(source === "file" ? "upload" : "approval");
+        setToast({ message: "Salary payments by Wageet are enabled." });
+      },
+      setDeductionDelivery: (value) => setDeductionDeliveryState(value),
+      setApprover: (value) => {
+        setApproverState(value);
+        setToast({ message: `${value} is now the payroll approver.` });
+      },
+      downloadDeductions: () => {
+        setPayrollPhase(deductionDelivery === "api" ? "payroll-check" : "awaiting-report");
+        setToast({ message: deductionDelivery === "api" ? "Deductions sent to Acme payroll." : "November payroll file downloaded." });
+      },
+      confirmPayrollReport: () => {
+        setPayrollPhase("reconciled");
+        setToast({ message: "Payroll report matched the settled withdrawals." });
+      },
+      approveSalaries: () => {
+        setPayrollPhase("scheduled");
+        setToast({ message: "Salaries approved and scheduled for 30 Nov 2026." });
+      },
+      startSalaryProcessing: () => setPayrollPhase("processing"),
+      failSalaryPayment: () => setPayrollPhase("failed"),
+      retrySalaryPayment: () => {
+        setPayrollPhase("paid");
+        setToast({ message: "Femi Balogun’s salary was paid." });
+      },
+      cancelSalarySchedule: () => {
+        setPayrollPhase("review-changes");
+        setToast({ message: "Scheduled salary payments were cancelled." });
+      },
+      setPayrollPhase: (value) => setPayrollPhase(value),
+      femiMatched,
+      matchFemi: () => {
+        setFemiMatched(true);
+        if (payrollPhase === "missing-id") setPayrollPhase("approval");
+        setToast({ message: "Femi Balogun is matched to EMP-0126." });
+      },
+      salarySetupStarted,
+      startSalarySetup: () => setSalarySetupStarted(true),
+      skipSalarySetup: () => {
+        setSalarySetupStarted(false);
+        setSalaryPayerState("organisation");
+        setSalaryEnabled(false);
+        setPayrollPhase("ready");
+      },
     }),
     [
       apiKey,
@@ -663,6 +765,15 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       toast,
       transactions,
       workspaceName,
+      salaryPayer,
+      salarySource,
+      salaryFinal,
+      salaryEnabled,
+      deductionDelivery,
+      payrollPhase,
+      approver,
+      femiMatched,
+      salarySetupStarted,
     ],
   );
 

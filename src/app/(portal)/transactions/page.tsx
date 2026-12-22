@@ -93,12 +93,12 @@ function TransactionsContent() {
     <div className="px-4 py-5 sm:px-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">Transactions</h1>
-          <p className="mt-1 text-sm text-[#4e6358]">Track employee withdrawals and funding for {portal.workspaceName}.</p>
+          <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">Employee withdrawals</h1>
+          <p className="mt-1 text-sm text-[#4e6358]">Track withdrawal requests and follow up on failed payouts.</p>
         </div>
         <button type="button" onClick={() => setExportOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#e4e4e7] bg-white px-3 text-sm font-medium text-[#162e25]">
           <img src="/icons/tx/download.svg" alt="" className="size-4" />
-          Export transactions
+          Export withdrawals
         </button>
       </div>
       {ready ? (
