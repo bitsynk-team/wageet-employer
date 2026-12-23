@@ -235,6 +235,120 @@ export function Menu({
   );
 }
 
+export function CycleSelect({
+  label,
+  value,
+  options,
+  onChange,
+  variant = "cycle",
+  current,
+}: {
+  label?: string;
+  value: string;
+  options: string[];
+  onChange: (value: string) => void;
+  variant?: "cycle" | "period";
+  current?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  useEffect(() => {
+    const onPointer = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("mousedown", onPointer);
+    return () => window.removeEventListener("mousedown", onPointer);
+  }, []);
+
+  return (
+    <div className="flex items-center gap-3">
+      {label ? <span className="text-sm text-[#4e6358]">{label}</span> : null}
+      <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-haspopup="listbox"
+        onClick={() => setOpen((currentOpen) => !currentOpen)}
+        className={cn(
+          "inline-flex items-center rounded-[7px] border bg-white text-sm text-[#112c23]",
+          variant === "cycle" ? "h-10 w-[228px] max-w-full gap-2 px-3" : "h-9 min-w-[178px] justify-between gap-2 px-3",
+          open ? "border-[#1a6849]" : "border-[#dfe5dd]",
+        )}
+      >
+        {variant === "cycle" ? <img src="/icons/payroll/calendar.svg" alt="" className="size-[18px]" /> : null}
+        <span className="min-w-0 flex-1 truncate text-left">{value}</span>
+        <img src="/icons/chevron-down.svg" alt="" className={cn("size-4", open && "rotate-180")} />
+      </button>
+      {open ? (
+        <ul
+          id={listId}
+          role="listbox"
+          className={cn(
+            "absolute right-0 z-20 mt-1 rounded-lg border border-[#dfe5dd] bg-white p-1 shadow-[0px_8px_24px_rgba(20,32,31,0.12)]",
+            variant === "cycle" ? "w-[228px]" : "w-[178px]",
+          )}
+        >
+          {options.map((option) => {
+            const selected = option === value;
+            return (
+              <li key={option}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={cn(
+                    "flex h-[38px] w-full items-center rounded-[5px] px-3 text-left text-sm",
+                    selected ? "bg-[#e6f2e5] text-[#1a6849]" : "text-[#162e25] hover:bg-[#f4f6f3]",
+                  )}
+                  onClick={() => {
+                    onChange(option);
+                    setOpen(false);
+                  }}
+                >
+                  <span className="min-w-0 flex-1 truncate">{option}</span>
+                  {variant === "cycle" && selected ? (
+                    <span className="ml-2 flex items-center gap-2 text-[11px] font-medium text-[#1a6849]">
+                      {option === current ? "Current" : null}
+                      <img src="/icons/payroll/check.svg" alt="" className="size-4" />
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function StatusBadge({ label, tone = "green" }: { label: string; tone?: "green" | "blue" | "amber" | "red" | "muted" }) {
+  const styles = {
+    green: "bg-[#e1f4ef] text-[#1a6849]",
+    blue: "bg-[#eef5fb] text-[#3b6ea5]",
+    amber: "bg-[#fff4e8] text-[#9a6700]",
+    red: "bg-[#fdecec] text-[#a3292d]",
+    muted: "bg-[#f4f5ef] text-[#526459]",
+  } as const;
+  const dots = {
+    green: "bg-[#1a6849]",
+    blue: "bg-[#3b6ea5]",
+    amber: "bg-[#c2410c]",
+    red: "bg-[#a3292d]",
+    muted: "bg-[#526459]",
+  } as const;
+  return (
+    <span className={cn("inline-flex h-[22px] items-center gap-1.5 rounded px-2 text-[11px] font-medium", styles[tone])}>
+      <span className={cn("size-[5px] rounded-full", dots[tone])} />
+      {label}
+    </span>
+  );
+}
+
 export function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <div className="px-4 py-12 text-center">

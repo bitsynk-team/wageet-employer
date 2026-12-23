@@ -131,7 +131,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [noticesOpen, setNoticesOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
   const title = titleFor(pathname);
-  const quietHeader = pathname === "/dashboard" || pathname.startsWith("/dashboard/notifications") || pathname.startsWith("/dashboard/payroll-close");
+  const quietHeader = pathname === "/dashboard" || pathname.startsWith("/dashboard/notifications") || pathname.startsWith("/dashboard/payroll-close") || pathname.startsWith("/payroll") || pathname.startsWith("/transactions/salaries") || pathname.startsWith("/integrations/payroll-deductions") || pathname.startsWith("/integrations/salary-payments");
+  const crumb = crumbFor(pathname, portal);
+  const closeBadge = pathname.startsWith("/dashboard/payroll-close") ? closeBadgeFor(portal, search) : pathname.startsWith("/transactions/salaries") ? salaryBadgeFor(portal) : null;
   const unread = portal.notices.filter((item) => !item.read).length;
 
   const sidebar = (
@@ -280,9 +282,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <button type="button" className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg lg:hidden" aria-label="Open navigation" onClick={() => setMobileOpen(true)}>
                 <Icon name="sidebar" className="size-5" />
               </button>
-              <p className="truncate text-base font-medium tracking-[-0.4px] text-[#09090b]">{title}</p>
+              {crumb ? (
+                <PagePath backHref={crumb.backHref} parent={crumb.parent} current={crumb.current} middle={crumb.middle} />
+              ) : (
+                <p className="truncate text-base font-medium tracking-[-0.4px] text-[#09090b]">{title}</p>
+              )}
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              {closeBadge ? <CloseBadge label={closeBadge.label} tone={closeBadge.tone} /> : null}
               {quietHeader ? null : <button
                 type="button"
                 className="relative inline-flex size-8 items-center justify-center rounded-full border border-[#e4e4e7] bg-white"
@@ -386,6 +393,102 @@ function sectionFor(pathname: string) {
   if (pathname.startsWith("/work-records")) return "/work-records";
   if (pathname.startsWith("/transactions")) return "/transactions";
   return null;
+}
+
+function PagePath({ backHref, parent, current, middle }: { backHref: string; parent: string; current: string; middle?: { href: string; label: string } }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      <Link href={backHref} className="inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[7px] border border-[#dfe5df] bg-white px-2.5 text-sm font-medium text-[#162e25]">
+        <img src="/icons/help/back.svg" alt="" className="size-4" />
+        Back
+      </Link>
+      <span className="hidden h-5 w-px bg-[#dfe5df] sm:block" />
+      <Link href={backHref} className="hidden truncate text-sm text-[#4e6358] sm:inline">{parent}</Link>
+      {middle ? (
+        <>
+          <span className="hidden text-sm text-[#4e6358] sm:inline">/</span>
+          <Link href={middle.href} className="hidden truncate text-sm text-[#4e6358] sm:inline">{middle.label}</Link>
+        </>
+      ) : null}
+      <span className="hidden text-sm text-[#4e6358] sm:inline">/</span>
+      <p className="truncate text-base font-medium text-[#162e25]">{current}</p>
+    </div>
+  );
+}
+
+function CloseBadge({ label, tone }: { label: string; tone: "green" | "blue" | "amber" | "red" | "muted" }) {
+  const styles = {
+    green: "bg-[#e1f4ef] text-[#1a6849]",
+    blue: "bg-[#eaf2f9] text-[#245c85]",
+    amber: "bg-[#fff4d9] text-[#80570c]",
+    red: "bg-[#fdebe8] text-[#b42318]",
+    muted: "bg-[#f4f5ef] text-[#526459]",
+  } as const;
+  const dots = {
+    green: "bg-[#1a6849]",
+    blue: "bg-[#245c85]",
+    amber: "bg-[#80570c]",
+    red: "bg-[#b42318]",
+    muted: "bg-[#526459]",
+  } as const;
+  return (
+    <span className={`inline-flex h-[22px] items-center gap-1.5 rounded px-2 text-[11px] font-medium ${styles[tone]}`}>
+      <span className={`size-[5px] rounded-full ${dots[tone]}`} />
+      {label}
+    </span>
+  );
+}
+
+function crumbFor(pathname: string, portal: ReturnType<typeof usePortal>) {
+  if (pathname.startsWith("/dashboard/payroll-close")) {
+    const scheduled = portal.salaryPayer === "wageet" && portal.salaryEnabled && portal.payrollPhase === "scheduled";
+    return { backHref: "/payroll", parent: "Payroll runs", current: scheduled ? "Scheduled salaries" : "Payroll close" };
+  }
+  if (pathname.startsWith("/payroll")) return { backHref: "/dashboard", parent: "Dashboard", current: "Payroll runs" };
+  if (pathname.startsWith("/transactions/salaries")) {
+    const tracking = ["processing", "partial", "failed", "retry-pending", "paid"].includes(portal.payrollPhase) && portal.salaryPayer === "wageet" && portal.salaryEnabled;
+    if (tracking) return { backHref: "/transactions", parent: "Transactions", current: "November 2026 salary", middle: { href: "/transactions/salaries", label: "Salary payments" } };
+    return { backHref: "/transactions", parent: "Transactions", current: "Salary payments" };
+  }
+  if (pathname.startsWith("/integrations/payroll-deductions")) return { backHref: "/integrations", parent: "Integrations", current: "Payroll deductions" };
+  if (pathname.startsWith("/integrations/salary-payments")) return { backHref: "/integrations", parent: "Integrations", current: "Salary payments" };
+  return null;
+}
+
+function salaryBadgeFor(portal: ReturnType<typeof usePortal>) {
+  if (!(portal.salaryPayer === "wageet" && portal.salaryEnabled)) return null;
+  if (portal.payrollPhase === "paid") return { label: "Paid", tone: "green" as const };
+  if (portal.payrollPhase === "processing") return { label: "Processing", tone: "blue" as const };
+  if (portal.payrollPhase === "partial") return { label: "Partially paid", tone: "amber" as const };
+  if (portal.payrollPhase === "failed") return { label: "1 failed", tone: "red" as const };
+  if (portal.payrollPhase === "retry-pending") return { label: "Retry pending", tone: "amber" as const };
+  return null;
+}
+
+function closeBadgeFor(portal: ReturnType<typeof usePortal>, search: string) {
+  if (new URLSearchParams(search).get("cycle") === "October") return { label: "No withdrawals", tone: "muted" as const };
+  const wageet = portal.salaryPayer === "wageet" && portal.salaryEnabled;
+  const phase = portal.payrollPhase;
+  if (wageet) {
+    const salaryPhase = phase === "ready" || phase === "pending-transfer" || phase === "reconciled" ? (portal.salarySource === "file" ? "upload" : "approval") : phase;
+    if (salaryPhase === "scheduled") return { label: "Scheduled", tone: "blue" as const };
+    if (salaryPhase === "awaiting-approval") return { label: "Awaiting approval", tone: "amber" as const };
+    if (salaryPhase === "upload" || salaryPhase === "file-check") return { label: salaryPhase === "file-check" ? "Checking payroll" : "Awaiting payroll", tone: "blue" as const };
+    if (["wrong-cycle", "record-errors", "empty-file", "missing-id", "bank-check", "pending-withdrawal", "discrepancy", "funding-gap", "no-employees"].includes(salaryPhase)) {
+      return { label: salaryPhase === "funding-gap" ? "Funding needed" : salaryPhase === "missing-id" ? "Missing ID" : "Needs attention", tone: "amber" as const };
+    }
+    return { label: "Ready for approval", tone: "green" as const };
+  }
+  if (phase === "pending-transfer") return { label: "1 pending", tone: "amber" as const };
+  if (phase === "delivery-failed") return { label: "Delivery failed", tone: "red" as const };
+  if (phase === "response-delayed") return { label: "Awaiting response", tone: "amber" as const };
+  if (phase === "payroll-check" || phase === "report-check") return { label: "Checking payroll", tone: "blue" as const };
+  if (phase === "awaiting-report") return { label: "Awaiting report", tone: "amber" as const };
+  if (phase === "wrong-report") return { label: "Wrong cycle", tone: "red" as const };
+  if (phase === "empty-report") return { label: "Empty report", tone: "amber" as const };
+  if (phase === "difference") return { label: "1 difference", tone: "amber" as const };
+  if (phase === "reconciled") return { label: "Reconciled", tone: "green" as const };
+  return { label: "Ready to send", tone: "green" as const };
 }
 
 function titleFor(pathname: string) {
