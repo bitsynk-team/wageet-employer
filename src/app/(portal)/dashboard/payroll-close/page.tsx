@@ -39,19 +39,14 @@ function PayrollClose() {
 function EmptyCycle() {
   return (
     <div className="px-4 py-5 sm:px-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-[26px] font-semibold text-[#162e25]">Payroll close</h1>
-          <p className="mt-1 text-sm text-[#4e6358]">No employee withdrawals were settled during this payroll cycle.</p>
-        </div>
-        <span className="w-fit rounded-full bg-[#f4f5ef] px-3 py-1 text-xs font-medium text-[#526459]">No withdrawals</span>
-      </div>
+      <h1 className="text-[26px] font-semibold text-[#142e24]">Payroll close</h1>
+      <p className="mt-1 text-sm text-[#52655b]">No employee withdrawals were settled during this payroll cycle.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <Card label="Payroll cycle" value="October 2026" />
         <Card label="Settled deductions" value="₦0" mint />
         <Card label="Employees" value="0 employees" />
       </div>
-      <section className="mt-4 rounded-2xl border border-[#e4e4e7] p-4">
+      <section className="mt-4 rounded-[11px] border border-[#dfe5df] p-4">
         <p className="font-medium text-[#162e25]">No adjustments needed</p>
         <p className="mt-1 text-sm text-[#4e6358]">Run October payroll as usual. There are no withdrawals to deduct this month.</p>
         <Link href="/dashboard/payroll-close" className={`${primary} mt-3`}>View November</Link>
@@ -67,60 +62,127 @@ function DeductionClose() {
   const [exported, setExported] = useState(false);
   const deducted = salaryPeople.filter((person) => person.withdrawn > 0);
   const comparison = phase === "reconciled" || phase === "difference";
+  const reportFlow = ["awaiting-report", "report-check", "wrong-report", "empty-report"].includes(phase);
   const copy = deductionCopy(phase, portal.deductionDelivery);
+  const lockedDelivery = ["payroll-check", "response-delayed", "delivery-failed"].includes(phase);
+
+  useEffect(() => {
+    if (phase !== "report-check" && phase !== "payroll-check") return;
+    const timer = window.setTimeout(() => portal.setPayrollPhase("reconciled"), 1800);
+    return () => window.clearTimeout(timer);
+    // Designed checking states advance to Reconciled after the Figma delay.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   return (
     <div className="px-4 py-5 sm:px-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold text-[#162e25]">Payroll close</h1>
-          <p className="mt-1 text-sm text-[#4e6358]">{copy.body}</p>
+      <h1 className="text-[26px] font-semibold text-[#142e24]">Payroll close</h1>
+      <p className="mt-1 text-sm text-[#52655b]">{copy.body}</p>
+
+      {reportFlow ? (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.64fr)_minmax(0,1fr)]">
+          <section className="flex min-h-[230px] flex-col rounded-[11px] border border-[#dfe5df] bg-white p-5">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[18px] font-semibold text-[#162e25]">November payroll file downloaded</p>
+              <span className="inline-flex h-[22px] items-center gap-1.5 rounded bg-[#eceeec] px-2 text-[11px] font-medium text-[#4e6358]">
+                <span className="size-[5px] rounded-full bg-[#4e6358]" />
+                Amounts locked
+              </span>
+            </div>
+            <p className="mt-3 text-sm text-[#4e6358]">Acme Foods Ltd · 4 employees · ₦90,000 already paid</p>
+            <div className="mt-3 h-px bg-[#dfe5df]" />
+            <p className="mt-3 text-sm font-medium text-[#245c85]">Confirm the amounts in PaidHR</p>
+            <p className="mt-1 text-sm text-[#4e6358]">Import the workbook once under Payroll → Changes → Bulk Payroll Change. Then export the updated payroll report and upload it here before approving salaries.</p>
+            <p className="mt-auto flex items-center gap-2 pt-3 text-xs text-[#4e6358]">
+              <img src="/icons/payroll/lock.svg" alt="" className="size-4 shrink-0" />
+              ACM-NOV-2026 · 1–30 Nov 2026
+            </p>
+          </section>
+          {phase === "report-check" ? (
+            <section className="flex min-h-[230px] flex-col items-center justify-center rounded-[11px] border border-[#dfe5df] bg-[#f3f5f0] px-6 text-center">
+              <span className="size-6 animate-spin rounded-full border-2 border-[#d5ddd6] border-t-[#1a6849]" />
+              <p className="mt-3.5 text-[18px] font-semibold text-[#162e25]">Checking payroll report</p>
+              <p className="mt-2 text-sm text-[#4e6358]">Acme_November_2026.xlsx</p>
+            </section>
+          ) : (
+            <section className={`flex min-h-[230px] flex-col justify-center rounded-[12px] border p-6 ${phase === "wrong-report" || phase === "empty-report" ? "border-[#b42318] bg-[#fdebe8]" : "border-[#dfe5df] bg-white"}`}>
+              <p className="flex items-center gap-2 text-sm font-medium text-[#162e25]">
+                <img src="/icons/payroll/upload.svg" alt="" className="size-6" />
+                Payroll report
+              </p>
+              <p className={`mt-4 text-[18px] font-semibold ${phase === "wrong-report" || phase === "empty-report" ? "text-[#b42318]" : "text-[#162e25]"}`}>{copy.title}</p>
+              <p className="mt-2 text-sm text-[#4e6358]">{copy.detail}</p>
+              <button type="button" className={`${quiet} mt-4 w-fit`} onClick={() => portal.setPayrollPhase("report-check")}>{phase === "awaiting-report" ? "Choose report" : "Choose another file"}</button>
+            </section>
+          )}
         </div>
-        <span className="w-fit rounded-full bg-[#e7f6ee] px-3 py-1 text-xs font-medium text-[#17803d]">{copy.badge}</span>
-      </div>
+      ) : (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {comparison ? (
+            <>
+              <Card label={phase === "difference" ? "Net pay before Wageet" : "Take-home pay for 4 employees"} value="₦475,000" />
+              <Card label="Already paid" value="₦90,000" mint />
+              <Card label={phase === "difference" ? "Reconciliation" : "Due to these 4 employees"} value={phase === "difference" ? "1 missing amount" : "₦385,000"} />
+            </>
+          ) : (
+            <>
+              <Card label="Payroll cycle" value="November 2026" />
+              <Card label={lockedDelivery ? (phase === "delivery-failed" ? "Already paid" : "Batch amount") : "Settled deductions"} value={phase === "pending-transfer" ? "₦85,000" : "₦90,000"} mint />
+              <Card label="Employees" value="4 employees" />
+            </>
+          )}
+        </div>
+      )}
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {comparison ? (
-          <>
-            <Card label={phase === "difference" ? "Net pay before Wageet" : "Take-home pay for 4 employees"} value="₦475,000" />
-            <Card label="Already paid" value="₦90,000" mint />
-            <Card label={phase === "difference" ? "Reconciliation" : "Due to these 4 employees"} value={phase === "difference" ? "1 missing amount" : "₦385,000"} />
-          </>
-        ) : (
-          <>
-            <Card label="Payroll cycle" value="November 2026" />
-            <Card label="Settled deductions" value={phase === "pending-transfer" ? "₦85,000" : "₦90,000"} mint />
-            <Card label="Employees" value="4 employees" />
-          </>
-        )}
-      </div>
-
-      <section className="mt-4 rounded-2xl border border-[#e4e4e7] p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="font-medium text-[#162e25]">{copy.title}</p>
-            <p className="mt-1 text-sm text-[#4e6358]">{copy.detail}</p>
+      {phase === "ready" ? (
+        <section className="mt-4 flex flex-col gap-3 rounded-[11px] border border-[#dfe5df] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className={`inline-flex size-[42px] shrink-0 items-center justify-center rounded-[11px] ${portal.deductionDelivery === "api" ? "bg-[#e7f6ee]" : "bg-[#fff4e5]"}`}>
+              <img src={portal.deductionDelivery === "api" ? "/icons/int/api.svg" : "/icons/int/sheet.svg"} alt="" className="size-[22px]" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-medium text-[#162e25]">{copy.title}</p>
+              <p className="mt-1 text-sm text-[#4e6358]">{copy.detail}</p>
+            </div>
           </div>
-          {phase === "ready" ? <Link href="/integrations/payroll-deductions" className="shrink-0 text-sm font-medium text-[#1a6849]">Change method</Link> : null}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {phase === "pending-transfer" ? <button type="button" className={primary} onClick={() => portal.setPayrollPhase("ready")}>Check status</button> : null}
-          {phase === "payroll-check" ? <button type="button" className={quiet} onClick={() => portal.setPayrollPhase("response-delayed")}>Check status</button> : null}
-          {phase === "response-delayed" ? <button type="button" className={quiet} onClick={() => portal.setPayrollPhase("delivery-failed")}>Check status</button> : null}
-          {phase === "response-delayed" ? <button type="button" className={primary} onClick={() => portal.setPayrollPhase("reconciled")}>Use payroll response</button> : null}
-          {phase === "delivery-failed" ? <button type="button" className={primary} onClick={() => portal.setPayrollPhase("payroll-check")}>Retry delivery</button> : null}
-          {phase === "awaiting-report" ? <button type="button" className={primary} onClick={() => portal.setPayrollPhase("report-check")}>Choose report</button> : null}
-          {phase === "report-check" ? <button type="button" className={primary} onClick={() => portal.setPayrollPhase("difference")}>Finish check</button> : null}
-          {phase === "wrong-report" || phase === "empty-report" ? <button type="button" className={primary} onClick={() => portal.setPayrollPhase("report-check")}>Choose another file</button> : null}
-          {phase === "difference" ? <button type="button" className={primary} onClick={() => portal.confirmPayrollReport()}>Upload corrected report</button> : null}
-          {phase === "reconciled" ? <button type="button" className={quiet} onClick={() => setExportOpen((open) => !open)}>Export report</button> : null}
+          <Link href="/integrations/payroll-deductions" className={quiet}>Change method</Link>
+        </section>
+      ) : reportFlow ? null : (
+        <section className={`mt-4 rounded-[11px] px-4 py-3 ${bannerTone(phase)}`}>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <img src={phase === "delivery-failed" || phase === "difference" ? "/icons/tx/alert.svg" : phase === "reconciled" ? "/icons/help/check.svg" : "/icons/records/info-blue.svg"} alt="" className="mt-0.5 size-4 shrink-0" />
+              <div className="min-w-0">
+                <p className={`font-medium ${bannerTitle(phase, exported)}`}>{exported ? "Reconciliation report downloaded" : copy.title}</p>
+                <p className="mt-1 text-sm text-[#4e6358]">{exported ? "Your report includes the four payroll deductions, settled withdrawals and remaining pay." : copy.detail}</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {phase === "pending-transfer" ? <button type="button" className={quiet} onClick={() => portal.setPayrollPhase("ready")}>Check status</button> : null}
+              {phase === "response-delayed" ? <button type="button" className={quiet} onClick={() => portal.setPayrollPhase("payroll-check")}>Check status</button> : null}
+              {phase === "delivery-failed" ? <button type="button" className={quiet} onClick={() => portal.setPayrollPhase("payroll-check")}>Retry delivery</button> : null}
+              {phase === "difference" ? <button type="button" className={quiet} onClick={() => portal.setPayrollPhase("report-check")}>Upload corrected report</button> : null}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="mt-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-[#162e25]">{comparison ? "Payroll comparison" : "Employee payouts"}</h2>
+            <p className="text-sm text-[#4e6358]">{comparison ? "Compare settled withdrawals with the deductions in your payroll." : "Only settled withdrawals count. Failed and reversed transfers are excluded."}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/transactions" className={quiet}>View withdrawals</Link>
+            {phase === "reconciled" ? <button type="button" className={quiet} onClick={() => setExportOpen((open) => !open)}>Export report</button> : null}
+          </div>
         </div>
         {exportOpen ? (
           <div className="mt-3 w-full max-w-xs rounded-xl border border-[#e4e4e7] bg-white p-1 shadow-lg">
             {[
               ["Export PDF", "A formatted report for your records."],
               ["Export CSV", "One row per employee for analysis."],
-              ["Export Excel", "Open the payment list in Excel."],
             ].map(([label, note]) => (
               <button key={label} type="button" className="block w-full rounded-lg px-3 py-2 text-left hover:bg-[#f4f6f3]" onClick={() => { setExportOpen(false); setExported(true); }}>
                 <span className="block text-sm font-medium text-[#162e25]">{label}</span>
@@ -129,47 +191,40 @@ function DeductionClose() {
             ))}
           </div>
         ) : null}
-        {exported ? <p className="mt-3 text-sm text-[#17803d]">Deductions exported. The report includes the November comparison.</p> : null}
-      </section>
-
-      <section className="mt-4 overflow-hidden rounded-2xl border border-[#e4e4e7]">
-        <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-semibold text-[#162e25]">{comparison ? "Payroll comparison" : "Employee payouts"}</h2>
-            <p className="text-sm text-[#4e6358]">{comparison ? "Compare settled withdrawals with the deductions in your payroll." : "Only settled withdrawals count. Failed and reversed transfers are excluded."}</p>
-          </div>
-          <Link href="/transactions" className="text-sm font-medium text-[#1a6849]">View withdrawals</Link>
-        </div>
-        <div className="max-w-full overflow-x-auto">
+        <div className="mt-3 max-w-full overflow-x-auto rounded-[11px] border border-[#dfe5dd]">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="bg-[#f3f5f0] text-xs text-[#52655b]">
+              <tr className="bg-[#f6f6f6] text-xs text-[#4e6358]">
                 {(comparison ? ["Employee", "Net before Wageet", "Wageet paid", "In payroll", "Due on payday", "Status"] : ["Employee", "Payroll ID", "Withdrawals", "Already paid", "Status"]).map((heading) => (
                   <th key={heading} className="px-4 py-3 font-medium">{heading}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {(comparison ? salaryPeople : deducted).map((person) => {
+              {(comparison ? salaryPeople.filter((person) => person.withdrawn > 0) : deducted).map((person) => {
                 const missing = phase === "difference" && person.name === "Femi Balogun";
                 const pending = phase === "pending-transfer" && person.name === "Femi Balogun";
+                const status = comparison ? (missing ? "Missing" : "Matched") : pending ? "Pending" : phase === "payroll-check" ? "Sent" : phase === "response-delayed" ? "Unconfirmed" : reportFlow ? "Exported" : "Ready";
                 return (
-                  <tr key={person.payrollId} className="border-t border-[#eef1ec]">
-                    <td className="px-4 py-3 font-medium">{person.name}</td>
+                  <tr key={person.payrollId} className="border-t border-[#dfe5df]">
+                    <td className="px-4 py-4 font-medium text-[#162e25]">
+                      {person.name}
+                      {comparison ? <span className="mt-0.5 block text-xs font-normal text-[#4e6358]">{person.payrollId}</span> : null}
+                    </td>
                     {comparison ? (
                       <>
-                        <td className="px-4 py-3">{naira(person.takeHome)}</td>
-                        <td className="px-4 py-3">{person.withdrawn ? naira(person.withdrawn) : "₦0"}</td>
-                        <td className="px-4 py-3">{missing ? "₦0" : naira(person.pay)}</td>
-                        <td className="px-4 py-3">{naira(person.pay)}</td>
-                        <td className="px-4 py-3"><Pill value={missing ? "Missing" : "Matched"} /></td>
+                        <td className="px-4 py-4 text-[#4e6358]">{naira(person.takeHome)}</td>
+                        <td className="px-4 py-4 text-[#4e6358]">{naira(person.withdrawn)}</td>
+                        <td className="px-4 py-4 text-[#4e6358]">{missing ? "₦0" : naira(person.withdrawn)}</td>
+                        <td className="px-4 py-4 font-medium text-[#162e25]">{missing ? "—" : naira(person.pay)}</td>
+                        <td className="px-4 py-4"><Pill value={status} /></td>
                       </>
                     ) : (
                       <>
-                        <td className="px-4 py-3">{person.payrollId}</td>
-                        <td className="px-4 py-3">{pending ? "1 pending" : person.withdrawals}</td>
-                        <td className="px-4 py-3">{pending ? "₦0" : naira(person.withdrawn)}</td>
-                        <td className="px-4 py-3"><Pill value={pending ? "Pending" : phase === "awaiting-report" || phase === "report-check" ? "Exported" : "Ready"} /></td>
+                        <td className="px-4 py-4 text-[#4e6358]">{person.payrollId}</td>
+                        <td className="px-4 py-4 text-[#4e6358]">{pending ? "—" : person.withdrawals}</td>
+                        <td className="px-4 py-4 text-[#4e6358]">{pending ? "—" : naira(person.withdrawn)}</td>
+                        <td className="px-4 py-4"><Pill value={status} /></td>
                       </>
                     )}
                   </tr>
@@ -180,15 +235,30 @@ function DeductionClose() {
         </div>
       </section>
 
-      {phase === "ready" ? (
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-[#f4f6f3] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-medium text-[#162e25]">Withdrawals closed on 28 Nov at 23:59 WAT</p>
-            <p className="text-sm text-[#4e6358]">{portal.deductionDelivery === "api" ? "Sending locks the deductions for November. You’ll pay salaries in your payroll system." : "Downloading locks the deductions for November. Import the file only once."}</p>
+      {phase === "ready" || phase === "pending-transfer" ? (
+        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#dfe5df] bg-[#f3f5f0] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <img src="/icons/payroll/lock.svg" alt="" className="mt-1 size-[18px] shrink-0" />
+            <div>
+              <p className="font-medium text-[#162e25]">Withdrawals closed on 28 Nov at 23:59 WAT</p>
+              <p className="text-sm text-[#4e6358]">{phase === "pending-transfer" ? "Delivery will be available when the bank confirms the pending transfer." : portal.deductionDelivery === "api" ? "Sending locks the deductions for November. You’ll pay salaries in your payroll system." : "Downloading locks the deductions for November. Import the file only once."}</p>
+            </div>
           </div>
-          <button type="button" className={primary} onClick={() => portal.downloadDeductions()}>{portal.deductionDelivery === "api" ? "Send deductions" : "Download payroll file"}</button>
+          <button type="button" disabled={phase === "pending-transfer"} className={`${primary} disabled:bg-[#e7ebe4] disabled:text-[#66776e]`} onClick={() => portal.downloadDeductions()}>{portal.deductionDelivery === "api" ? "Send to payroll" : "Download payroll file"}</button>
         </div>
-      ) : null}
+      ) : reportFlow ? null : phase === "difference" ? (
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#fff4e8] px-4 py-3 text-sm text-[#9a6700]">
+          <img src="/icons/setup/info.svg" alt="" className="size-4 shrink-0" />
+          The final payday amount will appear when all deductions match.
+        </div>
+      ) : phase === "reconciled" ? (
+        <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#e1f4ef] px-4 py-3 text-sm text-[#1a6849]">
+          <img src="/icons/payroll/lock.svg" alt="" className="size-[18px] shrink-0" />
+          ACM-NOV-2026 · Matched on 29 Nov 2026 at 09:42 WAT
+        </div>
+      ) : (
+        <BatchLog text={batchLog(phase)} />
+      )}
     </div>
   );
 }
@@ -210,26 +280,24 @@ function SalaryClose() {
   if (phase === "scheduled") {
     return (
       <div className="px-4 py-5 sm:px-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-[26px] font-semibold text-[#162e25]">Salaries scheduled</h1>
-            <p className="mt-1 text-sm text-[#4e6358]">Acme Foods Ltd · 30 Nov 2026 · PAY-NOV-2026</p>
-          </div>
-          <span className="w-fit rounded-full bg-[#eef5fb] px-3 py-1 text-xs font-medium text-[#3b6ea5]">Scheduled</span>
-        </div>
+        <h1 className="text-[26px] font-semibold text-[#142e24]">Salaries scheduled</h1>
+        <p className="mt-1 text-sm text-[#52655b]">Acme Foods Ltd · 30 Nov 2026 · PAY-NOV-2026</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <Card label="Employees" value="5 employees" />
           <Card label="Funds reserved" value="₦465,000" mint />
           <Card label="Payday" value="30 Nov 2026" />
         </div>
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-[#e7f6ee] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-medium text-[#162e25]">Payment approved by {portal.approver}</p>
-            <p className="text-sm text-[#4e6358]">₦465,000 is reserved. Wageet will pay these 5 employees on 30 Nov. Cancel before processing to make changes.</p>
+        <div className="mt-4 flex flex-col gap-3 rounded-[11px] bg-[#e1f4ef] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <img src="/icons/help/check.svg" alt="" className="mt-0.5 size-4" />
+            <div>
+              <p className="font-medium text-[#162e25]">Payment approved by {portal.approver}</p>
+              <p className="text-sm text-[#4e6358]">₦465,000 is reserved. Wageet will pay these 5 employees on 30 Nov. Cancel before processing to make changes.</p>
+            </div>
           </div>
           <button type="button" className={quiet} onClick={() => setCancelOpen(true)}>Cancel schedule</button>
         </div>
-        <section className="mt-4 overflow-hidden rounded-2xl border border-[#e4e4e7]">
+        <section className="mt-4 overflow-hidden rounded-[11px] border border-[#dfe5dd]">
           <div className="px-4 py-3">
             <h2 className="font-semibold text-[#162e25]">Salary payments</h2>
             <p className="text-sm text-[#4e6358]">Transfers are scheduled for the verified bank accounts below.</p>
@@ -237,28 +305,31 @@ function SalaryClose() {
           <div className="max-w-full overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
-                <tr className="bg-[#f3f5f0] text-xs text-[#52655b]">
+                <tr className="bg-[#f6f6f6] text-xs text-[#4e6358]">
                   {["Employee", "Bank account", "Payment date", "Payment amount", "Status"].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {salaryPeople.map((person) => (
-                  <tr key={person.payrollId} className="border-t border-[#eef1ec]">
-                    <td className="px-4 py-3 font-medium">{person.name}<span className="block text-xs font-normal text-[#526459]">{person.payrollId}</span></td>
-                    <td className="px-4 py-3">{person.bank}</td>
-                    <td className="px-4 py-3">30 Nov 2026</td>
-                    <td className="px-4 py-3">{naira(person.pay)}</td>
-                    <td className="px-4 py-3"><Pill value="Scheduled" /></td>
+                  <tr key={person.payrollId} className="border-t border-[#dfe5df]">
+                    <td className="px-4 py-4 font-medium">{person.name}<span className="block text-xs font-normal text-[#4e6358]">{person.payrollId}</span></td>
+                    <td className="px-4 py-4">{person.bank}</td>
+                    <td className="px-4 py-4">30 Nov 2026</td>
+                    <td className="px-4 py-4">{naira(person.pay)}</td>
+                    <td className="px-4 py-4"><Pill value="Scheduled" /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </section>
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-[#f4f6f3] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-medium text-[#162e25]">Approved by {portal.approver}</p>
-            <p className="text-sm text-[#4e6358]">29 Nov 2026 at 09:30 WAT · Amounts locked for November</p>
+        <div className="mt-4 flex flex-col gap-3 rounded-xl bg-[#f3f5f0] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <img src="/icons/payroll/lock.svg" alt="" className="mt-1 size-[18px] shrink-0" />
+            <div>
+              <p className="font-medium text-[#162e25]">Approved by {portal.approver}</p>
+              <p className="text-sm text-[#4e6358]">29 Nov 2026 at 09:30 WAT · Amounts locked for November</p>
+            </div>
           </div>
           <Link href="/transactions/salaries" className={primary}>Track payments</Link>
         </div>
@@ -269,16 +340,11 @@ function SalaryClose() {
 
   return (
     <div className="px-4 py-5 sm:px-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-[26px] font-semibold text-[#162e25]">Payroll close</h1>
-          <p className="mt-1 text-sm text-[#4e6358]">Acme Foods Ltd · 1–30 November 2026 · Payday 30 Nov 2026</p>
-        </div>
-        <span className="w-fit rounded-full bg-[#e7f6ee] px-3 py-1 text-xs font-medium text-[#17803d]">{copy.badge}</span>
-      </div>
+      <h1 className="text-[26px] font-semibold text-[#142e24]">Payroll close</h1>
+      <p className="mt-1 text-sm text-[#52655b]">Acme Foods Ltd · 1–30 November 2026 · Payday 30 Nov 2026</p>
 
       {upload ? (
-        <section className="mt-4 rounded-2xl border border-[#e4e4e7] p-4">
+        <section className="mt-4 rounded-[11px] border border-[#dfe5dd] p-4">
           <p className="font-medium text-[#162e25]">{copy.title}</p>
           <p className="mt-1 text-sm text-[#4e6358]">{copy.detail}</p>
           {phase === "no-employees" ? (
@@ -310,12 +376,17 @@ function SalaryClose() {
         <>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Card label="Take-home pay" value="₦555,000" />
-            <Card label="Already paid through Wageet" value="₦90,000" mint />
+            <Card label="Already paid through Wageet" value="₦90,000" mint info />
             <Card label="Due on payday" value="₦465,000" />
           </div>
-          <section className="mt-4 rounded-2xl bg-[#e7f6ee] px-4 py-3">
-            <p className="font-medium text-[#162e25]">{copy.title}</p>
-            <p className="mt-1 text-sm text-[#4e6358]">{copy.detail}</p>
+          <section className="mt-4 rounded-[11px] bg-[#e1f4ef] px-4 py-3">
+            <div className="flex items-start gap-3">
+              <img src={blocked ? "/icons/tx/alert.svg" : "/icons/help/check.svg"} alt="" className="mt-0.5 size-4" />
+              <div>
+                <p className="font-medium text-[#162e25]">{copy.title}</p>
+                <p className="mt-1 text-sm text-[#4e6358]">{copy.detail}</p>
+              </div>
+            </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {phase === "missing-id" ? <button type="button" className={primary} onClick={() => setMatchOpen(true)}>Match employee</button> : null}
               {phase === "bank-check" ? <button type="button" className={primary} onClick={() => setVerifyOpen(true)}>Verify account</button> : null}
@@ -328,30 +399,30 @@ function SalaryClose() {
       )}
 
       {!upload && phase !== "no-payment" ? (
-        <section className="mt-4 overflow-hidden rounded-2xl border border-[#e4e4e7]">
-          <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <section className="mt-5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-semibold text-[#162e25]">5 employees</h2>
               <p className="text-sm text-[#4e6358]">{portal.salaryFinal ? (portal.salarySource === "file" ? "Acme_November_2026.xlsx · Checked on 29 Nov at 09:15 WAT" : "Acme payroll API · Final amounts after withdrawals") : portal.salarySource === "file" ? "Acme_November_2026.xlsx · Checked on 29 Nov at 09:15 WAT" : "Acme payroll API · Take-home pay after regular deductions"}</p>
             </div>
-            <button type="button" className="text-sm font-medium text-[#1a6849]" onClick={() => setWithdrawalsOpen(true)}>View withdrawals</button>
+            <button type="button" className={quiet} onClick={() => setWithdrawalsOpen(true)}>View withdrawals</button>
           </div>
-          <div className="max-w-full overflow-x-auto">
+          <div className="mt-3 max-w-full overflow-x-auto rounded-[11px] border border-[#dfe5dd]">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
-                <tr className="bg-[#f3f5f0] text-xs text-[#52655b]">
+                <tr className="bg-[#f6f6f6] text-xs text-[#4e6358]">
                   {(portal.salaryFinal ? ["Employee", "Verified account", "Already paid", "Final amount", "Status"] : ["Employee", "Verified account", "Take-home pay", "Already paid", "To pay", "Status"]).map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {salaryPeople.map((person) => (
-                  <tr key={person.payrollId} className="border-t border-[#eef1ec]">
-                    <td className="px-4 py-3 font-medium">{person.name}<span className="block text-xs font-normal text-[#526459]">{phase === "missing-id" && person.name === "Femi Balogun" ? "No payroll ID" : person.payrollId}</span></td>
-                    <td className="px-4 py-3">{phase === "bank-check" && person.name === "Femi Balogun" ? "Verification needed" : person.bank}</td>
-                    {portal.salaryFinal ? null : <td className="px-4 py-3">{naira(person.takeHome)}</td>}
-                    <td className="px-4 py-3">{person.withdrawn ? naira(person.withdrawn) : "₦0"}</td>
-                    <td className="px-4 py-3">{naira(person.pay)}</td>
-                    <td className="px-4 py-3"><Pill value={blocked && person.name === "Femi Balogun" ? "Needs review" : locked ? "Scheduled" : "Ready"} /></td>
+                  <tr key={person.payrollId} className="border-t border-[#dfe5df]">
+                    <td className="px-4 py-4 font-medium">{person.name}<span className="block text-xs font-normal text-[#4e6358]">{phase === "missing-id" && person.name === "Femi Balogun" ? "No payroll ID" : person.payrollId}</span></td>
+                    <td className="px-4 py-4">{phase === "bank-check" && person.name === "Femi Balogun" ? "Verification needed" : person.bank}</td>
+                    {portal.salaryFinal ? null : <td className="px-4 py-4">{naira(person.takeHome)}</td>}
+                    <td className="px-4 py-4">{person.withdrawn ? naira(person.withdrawn) : "₦0"}</td>
+                    <td className="px-4 py-4 font-medium">{naira(person.pay)}</td>
+                    <td className="px-4 py-4"><Pill value={blocked && person.name === "Femi Balogun" ? "Needs review" : locked ? "Scheduled" : "Ready"} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -360,12 +431,15 @@ function SalaryClose() {
         </section>
       ) : null}
 
-      {phase === "no-payment" ? <p className="mt-4 rounded-2xl bg-[#f4f6f3] px-4 py-3 text-sm text-[#4e6358]">There is no outstanding balance for this cycle.</p> : null}
+      {phase === "no-payment" ? <p className="mt-4 rounded-[11px] bg-[#f4f6f3] px-4 py-3 text-sm text-[#4e6358]">There is no outstanding balance for this cycle.</p> : null}
 
-      <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-[#f4f6f3] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-medium text-[#162e25]">{portal.approver} · Payment approver</p>
-          <p className="text-sm text-[#4e6358]">{locked ? "This payroll has already been approved. Payment amounts are locked." : blocked ? "Resolve the flagged record before approval." : "Only this person can approve all 5 salaries for 30 Nov. Approval locks the amounts."}</p>
+      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#dfe5df] bg-[#f3f5f0] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <img src="/icons/payroll/lock.svg" alt="" className="mt-1 size-[18px] shrink-0" />
+          <div>
+            <p className="font-medium text-[#162e25]">{portal.approver} · Payment approver</p>
+            <p className="text-sm text-[#4e6358]">{locked ? "This payroll has already been approved. Payment amounts are locked." : blocked ? "Resolve the flagged record before approval." : "Only this person can approve all 5 salaries for 30 Nov. Approval locks the amounts."}</p>
+          </div>
         </div>
         {locked ? (
           <Link href="/transactions/salaries" className={primary}>View salary payments</Link>
@@ -391,12 +465,12 @@ function SalaryClose() {
 function deductionCopy(phase: string, delivery: string) {
   if (phase === "pending-transfer") return { badge: "1 pending", body: "Check what employees received through Wageet before you send the amounts to payroll.", title: "One withdrawal is still processing", detail: "Femi Balogun’s ₦5,000 transfer is awaiting bank confirmation. Check again before closing payroll." };
   if (phase === "delivery-failed") return { badge: "Delivery failed", body: "The payroll connection was unavailable. Your November amounts are still locked.", title: "Payroll received no records", detail: "Acme payroll confirmed it received none of the 4 records. Retry this batch to send the same deductions." };
-  if (phase === "response-delayed") return { badge: "Response delayed", body: "Wageet is checking the amounts in your connected payroll system.", title: "Payroll hasn’t confirmed receipt", detail: "Check the original delivery before trying again. Checking the status won’t resend the deductions." };
-  if (phase === "payroll-check") return { badge: "Payroll check", body: "Wageet is checking the amounts in your connected payroll system.", title: "Waiting for Acme payroll", detail: "Your November amounts are locked. The comparison will appear here when payroll responds." };
+  if (phase === "response-delayed") return { badge: "Awaiting response", body: "Wageet is checking the amounts in your connected payroll system.", title: "Payroll hasn’t confirmed receipt", detail: "Check the original delivery before trying again. Checking the status won’t resend the deductions." };
+  if (phase === "payroll-check") return { badge: "Checking payroll", body: "Wageet is checking the amounts in your connected payroll system.", title: "Waiting for Acme payroll", detail: "Your November amounts are locked. The comparison will appear here when payroll responds." };
   if (phase === "wrong-report") return { badge: "Wrong cycle", body: "Check that PaidHR applied the right deduction to each employee.", title: "This report is for October", detail: "Choose the November report for Acme Foods Ltd." };
   if (phase === "empty-report") return { badge: "Empty report", body: "Check that PaidHR applied the right deduction to each employee.", title: "No payroll rows found", detail: "Choose a report with the 4 employee records." };
-  if (phase === "report-check") return { badge: "Report check", body: "Check that PaidHR applied the right deduction to each employee.", title: "Checking payroll report", detail: "Acme_November_2026.xlsx" };
-  if (phase === "awaiting-report") return { badge: "Awaiting report", body: "Check that PaidHR applied the right deduction to each employee.", title: "November payroll file downloaded · Amounts locked", detail: "Import the workbook once under Payroll → Changes → Bulk Payroll Change. Then export the updated payroll report." };
+  if (phase === "report-check") return { badge: "Checking payroll", body: "Check that PaidHR applied the right deduction to each employee.", title: "Checking payroll report", detail: "Acme_November_2026.xlsx" };
+  if (phase === "awaiting-report") return { badge: "Awaiting report", body: "Check that PaidHR applied the right deduction to each employee.", title: "Upload the updated report", detail: "Choose an Excel or CSV file exported from PaidHR." };
   if (phase === "difference") return { badge: "1 difference", body: "Correct the missing deduction before approving November salaries.", title: "Femi Balogun’s ₦5,000 deduction is missing", detail: "Add it to Femi’s record in PaidHR. Keep the other three records unchanged, then upload the corrected report." };
   if (phase === "reconciled") return { badge: "Reconciled", body: "Your payroll matches the settled withdrawals for November.", title: "All 4 deductions match", detail: "Pay ₦465,000 in total. These 4 employees receive ₦385,000. Chidi made no early withdrawals and receives ₦80,000." };
   return { badge: "Ready to send", body: "Check what employees received through Wageet before you send the amounts to payroll.", title: delivery === "api" ? "Acme payroll API" : "PaidHR workbook", detail: delivery === "api" ? "Send deductions directly to payroll and check the results automatically." : "Import the downloaded file into PaidHR as a one-off payroll change." };
@@ -421,6 +495,38 @@ function salaryCopy(phase: string, approver: string, finalAmounts = false, sourc
   if (phase === "processing" || phase === "paid" || phase === "failed") return { badge: "Approved", title: "This payroll has already been approved", detail: "Payment amounts are locked. Open the current run to track progress." };
   if (finalAmounts && (phase === "approval" || phase === "review-changes")) return { badge: "Ready for approval", title: "Final payment amounts verified", detail: "Wageet will send the supplied amounts unchanged. The ₦90,000 in early withdrawals is already accounted for." };
   return { badge: "Ready for approval", title: "₦465,000 available for payroll", detail: source === "file" ? "Wageet reserves this amount on approval. Keep other salary transfers turned off." : "Wageet reserves this amount on approval. Keep other salary transfers turned off." };
+}
+
+function bannerTone(phase: string) {
+  if (phase === "delivery-failed" || phase === "difference") return "bg-[#fdebe8]";
+  if (phase === "reconciled") return "bg-[#e1f4ef]";
+  if (phase === "pending-transfer" || phase === "response-delayed") return "bg-[#fff4d9]";
+  return "bg-[#eaf2f9]";
+}
+
+function bannerTitle(phase: string, exported: boolean) {
+  if (exported) return "text-[#162e25]";
+  if (phase === "delivery-failed" || phase === "difference") return "text-[#b42318]";
+  if (phase === "response-delayed" || phase === "pending-transfer") return "text-[#80570c]";
+  if (phase === "payroll-check") return "text-[#245c85]";
+  if (phase === "reconciled") return "text-[#1a6849]";
+  return "text-[#162e25]";
+}
+
+function batchLog(phase: string) {
+  if (phase === "reconciled") return "ACM-NOV-2026 · Matched on 29 Nov 2026 at 09:42 WAT";
+  if (phase === "difference") return "The final payday amount will appear when all deductions match.";
+  if (phase === "payroll-check" || phase === "response-delayed" || phase === "delivery-failed") return "ACM-NOV-2026 · Acme payroll API · 4 employee records";
+  return "ACM-NOV-2026 · 1–30 Nov 2026";
+}
+
+function BatchLog({ text }: { text: string }) {
+  return (
+    <div className="mt-4 flex items-center gap-2 rounded-xl bg-[#f3f5f0] px-4 py-3 text-sm text-[#4e6358]">
+      <img src="/icons/payroll/lock.svg" alt="" className="size-[18px] shrink-0" />
+      {text}
+    </div>
+  );
 }
 
 function WithdrawalsDialog({ onClose }: { onClose: () => void }) {
@@ -467,19 +573,36 @@ function Dialog({ title, body, confirm, onClose, onConfirm }: { title: string; b
   );
 }
 
-function Card({ label, value, mint }: { label: string; value: string; mint?: boolean }) {
+function Card({ label, value, mint, info }: { label: string; value: string; mint?: boolean; info?: boolean }) {
   return (
     <div className={`rounded-[11px] border border-[#dfe5dd] px-4 py-4 ${mint ? "bg-[#e7f2e4]" : "bg-[#f8f9f6]"}`}>
-      <p className="text-[13px] font-medium text-[#52655b]">{label}</p>
+      <p className="flex items-center gap-1 text-[13px] font-medium text-[#52655b]">
+        {label}
+        {info ? <img src="/icons/setup/info.svg" alt="" className="size-3.5" /> : null}
+      </p>
       <p className="mt-1 text-[23px] font-semibold text-[#142e24]">{value}</p>
     </div>
   );
 }
 
 function Pill({ value }: { value: string }) {
-  const tone = value === "Pending" || value === "Missing" || value === "Needs review" ? "bg-[#fff4e8] text-[#9a6700]" : value === "Scheduled" ? "bg-[#eef5fb] text-[#3b6ea5]" : "bg-[#e7f6ee] text-[#17803d]";
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>{value}</span>;
+  const tone = value === "Pending" || value === "Missing" || value === "Needs review" || value === "Unconfirmed"
+    ? "bg-[#fff4d9] text-[#80570c]"
+    : value === "Scheduled" || value === "Sent" || value === "Exported"
+      ? "bg-[#eaf2f9] text-[#245c85]"
+      : "bg-[#e1f4ef] text-[#1a6849]";
+  const dot = value === "Pending" || value === "Missing" || value === "Needs review" || value === "Unconfirmed"
+    ? "bg-[#80570c]"
+    : value === "Scheduled" || value === "Sent" || value === "Exported"
+      ? "bg-[#245c85]"
+      : "bg-[#1a6849]";
+  return (
+    <span className={`inline-flex h-[22px] items-center gap-1.5 rounded px-2 text-[11px] font-medium ${tone}`}>
+      <span className={`size-[5px] rounded-full ${dot}`} />
+      {value}
+    </span>
+  );
 }
 
-const primary = "inline-flex h-10 items-center rounded-lg bg-[#153a2b] px-3 text-sm font-medium text-white";
-const quiet = "inline-flex h-10 items-center rounded-lg border border-[#dfe5dd] bg-white px-3 text-sm font-medium text-[#162e25]";
+const primary = "inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-3 text-sm font-medium text-white";
+const quiet = "inline-flex h-9 items-center rounded-lg border border-[#dfe5df] bg-white px-3 text-sm font-medium text-[#162e25]";
