@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { naira } from "@/lib/mock-data";
 import { octoberSalaries, salaryPeople, septemberSalaries } from "@/lib/salary-data";
@@ -23,6 +23,20 @@ function SalaryPayments() {
   const params = useSearchParams();
   const initial = params.get("cycle") === "October" ? "October 2026" : params.get("cycle") === "September" ? "September 2026" : params.get("cycle") === "All" ? "All pay cycles" : "November 2026";
   const [cycle, setCycle] = useState(initial);
+  useEffect(() => {
+    setCycle(initial);
+  }, [initial]);
+  useEffect(() => {
+    const requested = params.get("state");
+    if (!requested) return;
+    portal.applyUiReview({
+      salaryPayer: "wageet",
+      salaryEnabled: true,
+      payrollPhase: requested as typeof portal.payrollPhase,
+    });
+    // Apply a designed salary tracking state from the query string.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
   const [receipt, setReceipt] = useState(false);
   const [retryOpen, setRetryOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);

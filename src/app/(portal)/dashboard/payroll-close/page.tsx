@@ -26,11 +26,31 @@ function PayrollClose() {
   const portal = usePortal();
   const params = useSearchParams();
   const requested = params.get("state");
+  const payer = params.get("payer");
+  const source = params.get("source");
   useEffect(() => {
-    if (requested && phases.includes(requested as PayrollPhase)) portal.setPayrollPhase(requested as PayrollPhase);
+    if (payer === "wageet") {
+      portal.applyUiReview({
+        salaryPayer: "wageet",
+        salaryEnabled: true,
+        salarySource: source === "file" ? "file" : "api",
+        payrollPhase: requested && phases.includes(requested as PayrollPhase) ? requested as PayrollPhase : "approval",
+        femiMatched: requested !== "missing-id",
+        approver: requested === "awaiting-approval" ? "Bola Adebayo" : "Shai Hulud",
+      });
+      return;
+    }
+    if (requested && phases.includes(requested as PayrollPhase)) {
+      portal.applyUiReview({
+        salaryPayer: "organisation",
+        salaryEnabled: false,
+        deductionDelivery: ["delivery-failed", "response-delayed", "payroll-check"].includes(requested) ? "api" : "file",
+        payrollPhase: requested as PayrollPhase,
+      });
+    }
     // Apply a designed review state from the query string once per value.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [requested]);
+  }, [requested, payer, source]);
   if (params.get("cycle") === "October") return <EmptyCycle />;
   if (portal.salaryPayer === "wageet" && portal.salaryEnabled) return <SalaryClose />;
   return <DeductionClose />;
@@ -67,12 +87,13 @@ function DeductionClose() {
   const lockedDelivery = ["payroll-check", "response-delayed", "delivery-failed"].includes(phase);
 
   useEffect(() => {
+    if (portal.reviewLock) return;
     if (phase !== "report-check" && phase !== "payroll-check") return;
     const timer = window.setTimeout(() => portal.setPayrollPhase("reconciled"), 1800);
     return () => window.clearTimeout(timer);
     // Designed checking states advance to Reconciled after the Figma delay.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [phase, portal.reviewLock]);
 
   return (
     <div className="px-4 py-5 sm:px-6">

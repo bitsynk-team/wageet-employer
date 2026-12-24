@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { DateField } from "@/components/portal/date-field";
 import { StatusPill } from "@/components/portal/ui";
@@ -28,6 +28,10 @@ function EmployeeDetail() {
   const person = portal.employees.find((item) => item.id === id);
   const [tab, setTab] = useState<"overview" | "transactions">(params.get("view") === "transactions" ? "transactions" : "overview");
   const [invitation, setInvitation] = useState(params.get("view") === "invitation");
+  useEffect(() => {
+    setTab(params.get("view") === "transactions" ? "transactions" : "overview");
+    setInvitation(params.get("view") === "invitation");
+  }, [params]);
   const [editor, setEditor] = useState(params.get("edit") === "1");
   const [endOpen, setEndOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);

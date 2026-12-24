@@ -21,12 +21,19 @@ function PayrollDeductions() {
   const [matchOpen, setMatchOpen] = useState(false);
   const [forceMissing, setForceMissing] = useState(params.get("missing") === "1");
   const [synced, setSynced] = useState(params.get("empty") !== "1");
+  const missingParam = params.get("missing") === "1";
+  const emptyParam = params.get("empty") === "1";
   const menuRef = useRef<HTMLDivElement>(null);
   const unmatched = !portal.femiMatched || forceMissing;
   const locked = ["awaiting-report", "report-check", "wrong-report", "empty-report", "difference", "reconciled", "payroll-check", "response-delayed", "delivery-failed"].includes(portal.payrollPhase);
   const matched = synced ? salaryPeople.filter((person) => person.withdrawn > 0) : [];
   const empty = matched.length === 0;
   const fileDelivery = portal.deductionDelivery === "file";
+
+  useEffect(() => {
+    setForceMissing(missingParam);
+    setSynced(!emptyParam);
+  }, [missingParam, emptyParam]);
 
   useEffect(() => {
     if (!menuOpen) return;

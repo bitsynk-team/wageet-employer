@@ -22,6 +22,7 @@ import {
 } from "@/lib/mock-data";
 import type { Delivery, Employee, FundingPhase, IntegrationSource, InvitationResult, MonthException, Notice, Organisation, Payroll, PeriodException, PermissionSet, Policy, Profile, Role, RoleAccess, SetupBank, SupportRequest, TeamMember, Transaction, WorkRecord } from "@/lib/types";
 import type { DeductionDelivery, PayrollPhase, SalaryPayer, SalarySource } from "@/lib/salary-data";
+import type { UiReviewPatch } from "@/lib/ui-states";
 
 type Toast = { message: string } | null;
 
@@ -150,6 +151,8 @@ type PortalStore = {
   salarySetupStarted: boolean;
   startSalarySetup: () => void;
   skipSalarySetup: () => void;
+  reviewLock: boolean;
+  applyUiReview: (patch: UiReviewPatch) => void;
 };
 
 const PortalContext = createContext<PortalStore | null>(null);
@@ -199,6 +202,12 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const [approver, setApproverState] = useState<"Shai Hulud" | "Bola Adebayo">("Shai Hulud");
   const [femiMatched, setFemiMatched] = useState(true);
   const [salarySetupStarted, setSalarySetupStarted] = useState(false);
+  const [reviewLock, setReviewLock] = useState(false);
+
+  function movePhase(value: PayrollPhase) {
+    setReviewLock(false);
+    setPayrollPhase(value);
+  }
   const [setupBanks, setSetupBanks] = useState<SetupBank[]>([
     { email: "ada@acmefoods.com", invitation: "Invitation sent", details: "Not provided", bankStatus: "Not added" },
     { email: "sam@acmefoods.com", invitation: "Invitation sent", details: "Access Bank · •••• 6791", bankStatus: "Verification failed" },
@@ -669,10 +678,10 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setSalaryPayerState(value);
         if (value === "organisation") {
           setSalaryEnabled(false);
-          setPayrollPhase("ready");
+          movePhase("ready");
         } else {
           setSalarySetupStarted(true);
-          setPayrollPhase(salaryEnabled ? "approval" : "ready");
+          movePhase(salaryEnabled ? "approval" : "ready");
         }
       },
       saveSalarySetup: ({ source, finalAmounts = false }) => {
@@ -681,7 +690,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setSalaryFinal(finalAmounts);
         setSalaryEnabled(true);
         setSalarySetupStarted(true);
-        setPayrollPhase(source === "file" ? "upload" : "approval");
+        movePhase(source === "file" ? "upload" : "approval");
         setToast({ message: "Salary payments by Wageet are enabled." });
       },
       setDeductionDelivery: (value) => setDeductionDeliveryState(value),
@@ -690,32 +699,32 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setToast({ message: `${value} is now the payroll approver.` });
       },
       downloadDeductions: () => {
-        setPayrollPhase(deductionDelivery === "api" ? "payroll-check" : "awaiting-report");
+        movePhase(deductionDelivery === "api" ? "payroll-check" : "awaiting-report");
         setToast({ message: deductionDelivery === "api" ? "Deductions sent to Acme payroll." : "November payroll file downloaded." });
       },
       confirmPayrollReport: () => {
-        setPayrollPhase("reconciled");
+        movePhase("reconciled");
         setToast({ message: "Payroll report matched the settled withdrawals." });
       },
       approveSalaries: () => {
-        setPayrollPhase("scheduled");
+        movePhase("scheduled");
         setToast({ message: "Salaries approved and scheduled for 30 Nov 2026." });
       },
-      startSalaryProcessing: () => setPayrollPhase("processing"),
-      failSalaryPayment: () => setPayrollPhase("failed"),
+      startSalaryProcessing: () => movePhase("processing"),
+      failSalaryPayment: () => movePhase("failed"),
       retrySalaryPayment: () => {
-        setPayrollPhase("paid");
+        movePhase("paid");
         setToast({ message: "Femi Balogun’s salary was paid." });
       },
       cancelSalarySchedule: () => {
-        setPayrollPhase("review-changes");
+        movePhase("review-changes");
         setToast({ message: "Scheduled salary payments were cancelled." });
       },
-      setPayrollPhase: (value) => setPayrollPhase(value),
+      setPayrollPhase: (value) => movePhase(value),
       femiMatched,
       matchFemi: () => {
         setFemiMatched(true);
-        if (payrollPhase === "missing-id") setPayrollPhase("approval");
+        if (payrollPhase === "missing-id") movePhase("approval");
         setToast({ message: "Femi Balogun is matched to EMP-0126." });
       },
       salarySetupStarted,
@@ -724,7 +733,23 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setSalarySetupStarted(false);
         setSalaryPayerState("organisation");
         setSalaryEnabled(false);
-        setPayrollPhase("ready");
+        movePhase("ready");
+      },
+      reviewLock,
+      applyUiReview: (patch) => {
+        setReviewLock(true);
+        if (patch.salaryPayer) setSalaryPayerState(patch.salaryPayer);
+        if (patch.salaryEnabled !== undefined) setSalaryEnabled(patch.salaryEnabled);
+        if (patch.salarySource) setSalarySource(patch.salarySource);
+        if (patch.salaryFinal !== undefined) setSalaryFinal(patch.salaryFinal);
+        if (patch.deductionDelivery) setDeductionDeliveryState(patch.deductionDelivery);
+        if (patch.femiMatched !== undefined) setFemiMatched(patch.femiMatched);
+        if (patch.approver) setApproverState(patch.approver);
+        if (patch.fundingAmount !== undefined) setFundingAmount(patch.fundingAmount);
+        if (patch.fundingPhase) setFundingPhase(patch.fundingPhase);
+        if (patch.payrollPhase) setPayrollPhase(patch.payrollPhase);
+        if (patch.salaryPayer === "wageet") setSalarySetupStarted(true);
+        if (patch.salaryPayer === "organisation") setSalarySetupStarted(false);
       },
     }),
     [
@@ -774,6 +799,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       approver,
       femiMatched,
       salarySetupStarted,
+      reviewLock,
     ],
   );
 
