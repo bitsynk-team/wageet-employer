@@ -1,22 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { OutlineLink, RecordActions, RecordCard, RecordLine, RecordNote } from "@/components/portal/records-ui";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { OutlineLink, RecordActions, RecordCard, RecordHeading, RecordLine, RecordNote } from "@/components/portal/records-ui";
 import { usePortal } from "@/components/portal/store";
 
 export default function SalaryAccrualPage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading salary accrual…</p>}>
+      <SalaryAccrual />
+    </Suspense>
+  );
+}
+
+function SalaryAccrual() {
   const portal = usePortal();
+  const params = useSearchParams();
+  const [weekdays, setWeekdays] = useState(false);
+  useEffect(() => { setWeekdays(params.get("basis") === "weekdays"); }, [params]);
   return (
     <div className="px-4 py-4">
-      <h1 className="text-[22px] font-semibold text-[#0f2a1f]">Salary accrual</h1>
-      <p className="mt-1 text-sm text-[#526459]">Fixed salaries · {portal.workspaceName}</p>
+      <RecordHeading title="Salary accrual" subtitle={`Fixed salaries · ${portal.workspaceName}`} />
       <RecordCard title="Accrual schedule">
         <dl className="mt-2">
           <RecordLine label="Employee" value="Ada Okafor · EMP001" />
           <RecordLine label="Monthly salary" value="₦300,000" />
           <RecordLine label="Earnings confirmed through" value="12 Nov 2026" />
-          <RecordLine label="November earnings" value="₦120,000" />
-          <RecordLine label="Accrual basis" value="Calendar days" />
+          <RecordLine label="November earnings" value={weekdays ? "₦128,571.43" : "₦120,000"} />
+          <RecordLine label="Accrual basis" value={weekdays ? "Scheduled weekdays" : "Calendar days"} />
           <RecordLine label="Next calculation" value="14 Nov · 00:05 WAT" />
         </dl>
         <RecordNote tone="blue">Salary changes, unpaid leave and exits can be reviewed against the affected work dates.</RecordNote>

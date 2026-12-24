@@ -1,0 +1,6 @@
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8 3.5H16.5L22 9V24.5H8V3.5Z" stroke="#17803D" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M16.5 3.5V9H22" stroke="#17803D" stroke-width="1.6" stroke-linejoin="round"/>
+<rect x="6.5" y="14.5" width="15" height="7" rx="1.5" fill="#17803D"/>
+<text x="14" y="19.6" text-anchor="middle" fill="white" font-size="5.5" font-family="Arial, sans-serif" font-weight="700">CSV</text>
+</svg>

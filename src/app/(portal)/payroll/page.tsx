@@ -138,8 +138,9 @@ function WageetRun() {
                   : upload
                     ? { title: "November salary file needed", body: "Upload take-home pay before early withdrawals. Wageet will calculate the amount to pay each employee.", action: "Upload payroll", secondary: "Payroll settings" }
                     : { title: "November payroll is ready", body: "Take-home pay is ₦555,000. After ₦90,000 in early withdrawals, ₦465,000 remains to pay on 30 November.", action: "Review payroll", secondary: "Payroll settings" };
-  const href = phase === "funding-gap" ? "/dashboard/add-funds" : phase === "scheduled" ? "/dashboard/payroll-close" : tracking ? "/transactions/salaries" : "/dashboard/payroll-close";
-  const secondaryHref = phase === "funding-gap" ? "/dashboard/payroll-close" : tracking ? "/transactions/salaries" : "/settings/payroll/payments";
+  const salaryHref = phase === "paid" ? "/transactions/salaries" : "/transactions/salaries?view=tracking";
+  const href = phase === "funding-gap" ? "/dashboard/add-funds" : phase === "scheduled" ? "/dashboard/payroll-close" : tracking ? salaryHref : "/dashboard/payroll-close";
+  const secondaryHref = phase === "funding-gap" ? "/dashboard/payroll-close" : tracking ? salaryHref : "/settings/payroll/payments";
   const status = upload ? "Awaiting file" : ready ? "Ready for approval" : phase === "awaiting-approval" ? "Awaiting approval" : phase === "funding-gap" ? "Funding needed" : phase === "paid" ? "Paid" : phase === "failed" ? "1 failed" : phase === "partial" ? "Partially paid" : phase === "retry-pending" ? "Retry pending" : phase === "processing" ? "Processing" : phase === "scheduled" ? "Scheduled" : "Ready for approval";
   const paidOut = phase === "paid" ? "₦465,000" : phase === "partial" || phase === "failed" || phase === "retry-pending" ? "₦320,000" : "₦0";
   return (

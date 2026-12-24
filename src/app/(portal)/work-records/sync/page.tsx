@@ -1,29 +1,45 @@
 "use client";
 
 import Link from "next/link";
-import { OutlineLink, RecordActions, RecordCard, RecordLine, RecordNote } from "@/components/portal/records-ui";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { OutlineLink, RecordActions, RecordCard, RecordHeading, RecordIcon, RecordLine, RecordNote } from "@/components/portal/records-ui";
 import { usePortal } from "@/components/portal/store";
 
 export default function PayrollSyncPage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading payroll sync…</p>}>
+      <PayrollSync />
+    </Suspense>
+  );
+}
+
+function PayrollSync() {
   const portal = usePortal();
-  const held = portal.attention.filter((item) => item.source === "Payroll sync").length;
+  const params = useSearchParams();
+  const [forceHealthy, setForceHealthy] = useState(false);
+  useEffect(() => { setForceHealthy(params.get("held") === "0"); }, [params]);
+  const held = forceHealthy ? 0 : portal.attention.filter((item) => item.source === "Payroll sync").length;
   return (
     <div className="px-4 py-4">
-      <h1 className="text-[22px] font-semibold text-[#0f2a1f]">Payroll sync</h1>
-      <p className="mt-1 text-sm text-[#526459]">Hourly staff · {portal.workspaceName}</p>
+      <RecordHeading title="Payroll sync" subtitle={`Hourly staff · ${portal.workspaceName}`} />
       <RecordCard title="Latest delivery">
         <dl className="mt-2">
           <RecordLine label="Connection" value="Payroll API · Connected" />
           <RecordLine label="Last successful delivery" value="13 Nov · 08:05 WAT" />
           <RecordLine label="Earnings confirmed through" value="12 Nov 2026" />
-          <RecordLine label="Delivery result" value="10 rows received · 8 posted · 2 held" />
+          <RecordLine label="Delivery result" value={held === 0 ? "All 10 rows reviewed" : "10 rows received · 8 posted · 2 held"} />
           <RecordLine label="Expected delivery" value="Daily · 08:00 WAT" />
         </dl>
-        <RecordNote tone="blue">{held === 0 ? "All received rows have been reviewed." : "Held records do not change the affected employee’s earnings until resolved."}</RecordNote>
+        {held === 0 ? <RecordNote tone="green">All received rows have been reviewed.</RecordNote> : <RecordNote>Held records do not change the affected employee’s earnings until resolved.</RecordNote>}
         <RecordActions>
-          <OutlineLink href="/work-records/sync/history">Delivery history</OutlineLink>
+          <Link href="/work-records/sync/history" className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#dce4de] bg-white px-4 text-sm text-[#0f2a1f]">
+            <RecordIcon name="clock" />
+            Delivery history
+          </Link>
+          <OutlineLink href="/work-records">Work records</OutlineLink>
           <OutlineLink href="/work-records/sync/connect">Edit schedule</OutlineLink>
-          <Link href="/work-records/held" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-bold text-[#fffff4]">Review {held} held rows</Link>
+          {held === 0 ? null : <Link href="/work-records/held" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-bold text-[#fffff4]">Review {held} held rows</Link>}
         </RecordActions>
       </RecordCard>
     </div>

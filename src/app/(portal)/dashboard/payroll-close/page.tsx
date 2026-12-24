@@ -352,7 +352,7 @@ function SalaryClose() {
               <p className="text-sm text-[#4e6358]">29 Nov 2026 at 09:30 WAT · Amounts locked for November</p>
             </div>
           </div>
-          <Link href="/transactions/salaries" className={primary}>Track payments</Link>
+          <Link href="/transactions/salaries?view=tracking" className={primary}>Track payments</Link>
         </div>
         {cancelOpen ? <Dialog title="Cancel scheduled salaries?" body="The reserved ₦465,000 will be available again. You’ll need to approve the run before it can be scheduled." confirm="Cancel schedule" onClose={() => setCancelOpen(false)} onConfirm={() => { portal.cancelSalarySchedule(); setCancelOpen(false); }} /> : null}
       </div>

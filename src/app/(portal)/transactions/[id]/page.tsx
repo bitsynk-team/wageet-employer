@@ -1,21 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import { naira } from "@/lib/mock-data";
 import type { Transaction } from "@/lib/types";
-import { Modal, StatusPill } from "@/components/portal/ui";
+import { LedgerSelect, TxDialog, TxStatusBadge } from "@/components/portal/ui";
 import { usePortal } from "@/components/portal/store";
 
 const reasons = ["Check transfer status", "Employee reports a debit", "Check payroll deduction"];
 
 export default function TransactionDetailPage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading transaction…</p>}>
+      <TransactionDetail />
+    </Suspense>
+  );
+}
+
+function TransactionDetail() {
   const { id } = useParams<{ id: string }>();
+  const params = useSearchParams();
   const portal = usePortal();
   const item = portal.transactions.find((row) => row.id === id);
-  const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState(reasons[0]);
+  const [open, setOpen] = useState(params.get("review") === "1");
+  const [reason, setReason] = useState(params.get("reason") && reasons.includes(params.get("reason")!) ? params.get("reason")! : reasons[0]);
+
+  useEffect(() => {
+    setOpen(params.get("review") === "1");
+    const nextReason = params.get("reason");
+    if (nextReason && reasons.includes(nextReason)) setReason(nextReason);
+  }, [params]);
+
   if (!item) {
     return (
       <div className="px-4 py-6 text-sm text-[#4e6358]">
@@ -26,70 +42,85 @@ export default function TransactionDetailPage() {
   const funding = item.kind === "Top-up";
   const review = item.review ?? "none";
   const view = describe(item);
-  const banner = view.banner;
 
   return (
     <div className="px-4 py-5 sm:px-6">
-      <Link href="/transactions" className="inline-flex items-center gap-2 text-sm font-medium text-[#236355]">
-        <img src="/icons/int/back.svg" alt="" className="size-4" />
-        All transactions
-      </Link>
-      <div className="mt-4 flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">{funding ? "Funding details" : "Withdrawal details"}</h1>
-          <p className="mt-1 text-sm text-[#4e6358]">{item.reference}</p>
+          <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-[#112c23]">{funding ? "Funding details" : "Withdrawal details"}</h1>
+          <p className="mt-1 text-sm text-[#53675e]">{item.reference}</p>
         </div>
-        <StatusPill value={item.status} />
+        <TxStatusBadge value={item.status} />
       </div>
-      <div className={`mt-4 flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${banner.tone}`}>
+      <div className={`mt-4 flex flex-col gap-3 rounded-[9px] px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${view.banner.tone}`}>
         <div className="flex gap-3">
-          <img src={banner.icon} alt="" className="mt-0.5 size-4" />
+          <img src={view.banner.icon} alt="" className="mt-0.5 size-4" />
           <div>
-            <p className="text-sm font-semibold">{banner.title}</p>
-            <p className="text-sm">{banner.body}</p>
+            <p className="text-sm font-semibold">{view.banner.title}</p>
+            <p className="text-sm">{view.banner.body}</p>
           </div>
         </div>
         {item.status === "Failed" && review === "none" ? (
-          <button type="button" className="h-9 shrink-0 rounded-lg border border-[#e4e4e7] bg-white px-3 text-sm font-medium text-[#162e25]" onClick={() => setOpen(true)}>Request review</button>
+          <button type="button" className="h-[38px] shrink-0 rounded-[7px] border border-[#dfe5dd] bg-white px-3 text-sm font-medium text-[#162e25]" onClick={() => setOpen(true)}>Request review</button>
         ) : null}
         {item.status === "Failed" && review === "requested" ? <span className="text-sm font-medium">Review requested</span> : null}
         {item.status === "Failed" && review === "complete" ? <span className="text-sm font-medium">Review complete</span> : null}
       </div>
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="rounded-2xl border border-[#e4e4e7] px-4 py-4">
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,430px)]">
+        <section className="rounded-[10px] border border-[#dfe5dd] px-4 py-4">
           <h2 className="font-semibold text-[#162e25]">Transaction details</h2>
           <dl className="mt-2">
             {view.rows.map(([label, value]) => (
-              <div key={label} className="flex items-start justify-between gap-4 border-t border-[#f0f2f0] py-3 text-sm">
+              <div key={label} className="flex items-start justify-between gap-4 border-t border-[#dfe5df] py-3 text-sm">
                 <dt className="text-[#71717a]">{label}</dt>
                 <dd className="text-right font-medium text-[#162e25]">{value}</dd>
               </div>
             ))}
           </dl>
         </section>
-        <section className="rounded-2xl border border-[#e4e4e7] px-4 py-4">
+        <section className="rounded-[10px] border border-[#dfe5dd] px-4 py-4">
           <h2 className="font-semibold text-[#162e25]">Activity</h2>
           <p className="mt-1 text-sm text-[#71717a]">Events for this transaction</p>
           <ol className="mt-4 space-y-4">
             {view.events.map((event, index) => (
-              <li key={event.title} className="relative pl-5">
-                {index < view.events.length - 1 ? <span className="absolute top-4 left-[5px] h-[calc(100%+8px)] w-px bg-[#e4e4e7]" /> : null}
-                <span className={`absolute top-1.5 left-0 size-2.5 rounded-full ${event.dot}`} />
+              <li key={event.title} className="relative pl-6">
+                {index < view.events.length - 1 ? <span className="absolute top-4 left-[5px] h-[calc(100%+8px)] w-px bg-[#dfe5df]" /> : null}
+                <span className={`absolute top-1.5 left-0 size-[11px] rounded-full ${event.dot}`} />
                 <p className="text-sm font-medium text-[#162e25]">{event.title}</p>
-                <p className="text-sm text-[#4e6358]">{event.body}</p>
+                <p className="whitespace-pre-line text-sm text-[#4e6358]">{event.body}</p>
               </li>
             ))}
           </ol>
         </section>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-4 rounded-xl bg-[#f4f5ef] px-4 py-4">
+      <div className="mt-4 flex items-center justify-between gap-4 rounded-[9px] border border-[#dfe5dd] bg-[#f6f9f7] px-4 py-4">
         <div>
           <p className="text-sm font-medium text-[#162e25]">{view.payrollTitle}</p>
           <p className="text-sm text-[#4e6358]">{view.payrollBody}</p>
         </div>
         <p className="text-lg font-semibold text-[#162e25]">{naira(view.payrollAmount)}</p>
       </div>
-      <Modal open={open} title="Request payout review" description="Send this transfer to Wageet’s payout team for investigation." onClose={() => setOpen(false)}>
+      <TxDialog
+        open={open}
+        title="Request payout review"
+        description="Send this transfer to Wageet’s payout team for investigation."
+        onClose={() => setOpen(false)}
+        footer={(
+          <>
+            <button type="button" className="h-[38px] rounded-[7px] border border-[#dfe5dd] px-3 text-sm" onClick={() => setOpen(false)}>Cancel</button>
+            <button
+              type="button"
+              className="h-[38px] rounded-[7px] bg-[#112c23] px-3 text-sm font-medium text-white"
+              onClick={() => {
+                portal.requestReview(item.id, reason);
+                setOpen(false);
+              }}
+            >
+              Send request
+            </button>
+          </>
+        )}
+      >
         <dl className="space-y-2 text-sm">
           {[["Employee", item.name], ["Transaction", item.reference], ["Amount", naira(item.amount)]].map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
@@ -98,27 +129,15 @@ export default function TransactionDetailPage() {
             </div>
           ))}
         </dl>
-        <label className="mt-4 block text-sm">
-          <span className="mb-1.5 block font-medium text-[#162e25]">Reason for review</span>
-          <select value={reason} onChange={(event) => setReason(event.target.value)} className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm">
-            {reasons.map((option) => <option key={option}>{option}</option>)}
-          </select>
-        </label>
-        <p className="mt-3 text-sm text-[#4e6358]">Requesting a review keeps the original payout and payroll amount unchanged.</p>
-        <div className="mt-4 flex justify-end gap-2">
-          <button type="button" className="h-10 rounded-lg border border-[#e4e4e7] px-3 text-sm" onClick={() => setOpen(false)}>Cancel</button>
-          <button
-            type="button"
-            className="h-10 rounded-lg bg-[#153a2b] px-3 text-sm font-medium text-white"
-            onClick={() => {
-              portal.requestReview(item.id, reason);
-              setOpen(false);
-            }}
-          >
-            Send request
-          </button>
+        <p className="mt-4 text-sm font-medium text-[#162e25]">Reason for review</p>
+        <div className="mt-2">
+          <LedgerSelect ariaLabel="Reason for review" value={reason} options={reasons} onChange={setReason} widthClass="w-full" />
         </div>
-      </Modal>
+        <div className="mt-3 flex gap-2 rounded-[6px] bg-[#f6f8f6] px-3 py-2.5">
+          <img src="/icons/records/clock.svg" alt="" className="mt-0.5 size-4" />
+          <p className="text-[13px] text-[#53675e]">Requesting a review keeps the original payout and payroll amount unchanged.</p>
+        </div>
+      </TxDialog>
     </div>
   );
 }
@@ -128,7 +147,7 @@ function describe(item: Transaction) {
   const funding = item.kind === "Top-up";
   if (funding) {
     return {
-      banner: { title: "Funding received", body: item.note, tone: "border-[#d7eadc] bg-[#e7f6ee] text-[#17803d]", icon: "/icons/tx/check.svg" },
+      banner: { title: "Funding received", body: item.note, tone: "bg-[#e7f6ee] text-[#17803d]", icon: "/icons/tx/check.svg" },
       rows: [
         ["Organisation", item.name],
         ["Funding reference", item.reference],
@@ -160,19 +179,19 @@ function describe(item: Transaction) {
     ["Provider reference", item.provider ?? "—"],
   ];
   const review = item.review ?? "none";
-  const sent = { title: "Sent for review", body: `${item.reviewRef ?? ""} · ${item.reviewReason ?? "Check transfer status"}`.replace(/^ · /, ""), dot: "bg-[#d4d4d8]" };
+  const sent = { title: "Sent for review", body: `${item.reviewRef ?? "WG-RV-009128"}\n${item.reviewReason ?? "Check transfer status"}`, dot: "bg-[#b54708]" };
   const done = { title: "Review complete", body: "Wageet confirmed the transfer failed. No deduction was posted and no further action is needed.", dot: "bg-[#17803d]" };
 
   if (item.status === "Failed") {
     const events = [
       { title: "Withdrawal requested", body: "Submitted from the employee’s workspace.", dot: "bg-[#d4d4d8]" },
       { title: "Transfer sent", body: "Wageet submitted the payout to the receiving bank.", dot: "bg-[#d4d4d8]" },
-      { title: "Transfer failed", body: "The bank returned an unsuccessful response.", dot: "bg-[#d92d20]" },
+      { title: "Transfer failed", body: "The bank returned an unsuccessful response.", dot: "bg-[#a3292d]" },
     ];
-    if (review !== "none") events.push(sent);
+    if (review === "requested") events.push(sent);
     if (review === "complete") events.push(done);
     return {
-      banner: { title: "Transfer failed", body: item.note, tone: "border-[#f3c7c7] bg-[#fdecec] text-[#b42318]", icon: "/icons/tx/alert.svg" },
+      banner: { title: "Transfer failed", body: item.note, tone: "bg-[#fceaec] text-[#a32935]", icon: "/icons/tx/alert.svg" },
       rows,
       events,
       payrollTitle: "Counted toward payroll",
@@ -182,7 +201,7 @@ function describe(item: Transaction) {
   }
   if (item.status === "Pending") {
     return {
-      banner: { title: "Awaiting bank confirmation", body: item.note, tone: "border-[#f3e0b8] bg-[#fff6e8] text-[#b54708]", icon: "/icons/records/clock.svg" },
+      banner: { title: "Awaiting bank confirmation", body: item.note, tone: "bg-[#fff6e8] text-[#b54708]", icon: "/icons/records/clock.svg" },
       rows,
       events: [
         { title: "Withdrawal requested", body: "Submitted from the employee’s workspace.", dot: "bg-[#d4d4d8]" },
@@ -196,7 +215,7 @@ function describe(item: Transaction) {
   }
   if (item.status === "Reversed") {
     return {
-      banner: { title: "Funds returned", body: item.note, tone: "border-[#ddd6fe] bg-[#f3eefe] text-[#7a5af8]", icon: "/icons/tx/in.svg" },
+      banner: { title: "Funds returned", body: item.note, tone: "bg-[#f3eefe] text-[#7a5af8]", icon: "/icons/help/back.svg" },
       rows,
       events: [
         { title: "Withdrawal requested", body: "The employee requested a payout.", dot: "bg-[#d4d4d8]" },
@@ -211,7 +230,7 @@ function describe(item: Transaction) {
   }
   if (item.status === "Adjusted") {
     return {
-      banner: { title: "Payroll amount adjusted", body: item.note, tone: "border-[#e4e4e7] bg-[#f4f5ef] text-[#475467]", icon: "/icons/tx/alert.svg" },
+      banner: { title: "Payroll amount adjusted", body: item.note, tone: "bg-[#eef2f6] text-[#475467]", icon: "/icons/records/file.svg" },
       rows,
       events: [
         { title: "Withdrawal requested", body: "The employee requested a payout.", dot: "bg-[#d4d4d8]" },
@@ -224,7 +243,7 @@ function describe(item: Transaction) {
     };
   }
   return {
-    banner: { title: "Withdrawal paid", body: "The receiving bank confirmed delivery.", tone: "border-[#d7eadc] bg-[#e7f6ee] text-[#17803d]", icon: "/icons/tx/check.svg" },
+    banner: { title: "Withdrawal paid", body: "The receiving bank confirmed delivery.", tone: "bg-[#e7f6ee] text-[#17803d]", icon: "/icons/tx/check.svg" },
     rows,
     events: [
       { title: "Withdrawal requested", body: "Submitted from the employee’s workspace.", dot: "bg-[#d4d4d8]" },

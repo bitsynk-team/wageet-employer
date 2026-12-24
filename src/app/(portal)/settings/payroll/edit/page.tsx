@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DateField, parsePortalDate } from "@/components/portal/date-field";
 import { MonthExceptionDialog } from "@/app/(portal)/settings/payroll/page";
 import { DayExceptionDialog, WeekExceptionDialog, resolveDay, resolveWeek, weekCutoffs, weekPaydays, workDates } from "@/components/portal/week-exception";
 import { usePortal } from "@/components/portal/store";
+import { SettingsSelect } from "@/components/portal/settings-nav";
 import type { Payroll } from "@/lib/types";
 
 const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,6 +18,7 @@ const cutoffTimes = ["12:00 WAT", "14:00 WAT", "16:00 WAT", "18:00 WAT", "20:00 
 export default function EditPayrollPage() {
   const portal = usePortal();
   const router = useRouter();
+  const params = useSearchParams();
   const [form, setForm] = useState<Payroll>({
     ...portal.payroll,
     start: toDmy(portal.payroll.start),
@@ -28,6 +30,25 @@ export default function EditPayrollPage() {
   });
   const [dayPayday, setDayPayday] = useState(portal.payroll.payday.includes("Same") ? "Same workday" : "Following calendar day");
   const [dayCutoff, setDayCutoff] = useState(cutoffTimes.find((time) => portal.payroll.cutoff.includes(time)) || "23:59 WAT");
+
+  useEffect(() => {
+    const frequency = params.get("frequency");
+    if (frequency === "Weekly" || frequency === "Daily" || frequency === "Monthly") portal.applyUiReview({ payrollFrequency: frequency });
+  }, [params.get("frequency")]);
+
+  useEffect(() => {
+    setForm({
+      ...portal.payroll,
+      start: toDmy(portal.payroll.start),
+      end: toDmy(portal.payroll.end),
+      payday: portal.payroll.frequency === "Monthly" ? toDmy(portal.payroll.payday) : portal.payroll.payday,
+      cutoff: portal.payroll.frequency === "Monthly" ? toDmy(portal.payroll.cutoff) : portal.payroll.cutoff,
+      weekStart: portal.payroll.weekStart || "Monday",
+      payoutTime: portal.payroll.payoutTime || "18:00 WAT",
+    });
+    setDayPayday(portal.payroll.payday.includes("Same") ? "Same workday" : "Following calendar day");
+    setDayCutoff(cutoffTimes.find((time) => portal.payroll.cutoff.includes(time)) || "23:59 WAT");
+  }, [portal.payroll]);
   const [error, setError] = useState("");
   const [weekOpen, setWeekOpen] = useState(false);
   const [dayOpen, setDayOpen] = useState(false);
@@ -82,9 +103,8 @@ export default function EditPayrollPage() {
   const paydayIsLast = Boolean(paydayDate && endDate && paydayDate.getDate() === new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0).getDate());
 
   return (
-    <div className="px-4 py-5 sm:px-6">
-      <p className="text-sm text-[#526459]">Settings</p>
-      <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">Payroll Cycle</h1>
+    <div className="px-4 py-6 sm:px-7">
+      <h1 className="text-[29px] font-semibold tracking-[-0.4px] text-[#142e24]">Payroll Cycle</h1>
       <p className="mt-1 max-w-3xl text-sm text-[#4e6358]">
         {form.frequency === "Weekly"
           ? "Choose how each earning week repeats and when withdrawals close."
@@ -92,15 +112,11 @@ export default function EditPayrollPage() {
             ? "Choose when each workday is paid and when employees can last withdraw."
             : "Set the recurring schedule. Use a monthly exception when payday or the cut-off changes for one month."}
       </p>
-      <section className="mt-4 max-w-3xl rounded-2xl border border-[#e7ebe6] bg-[#f7f8f4] p-4 sm:p-5">
+      <section className="mt-4 max-w-3xl rounded-[12px] border border-[#dce4dd] bg-[#f7f8f6] p-4 sm:p-5">
         <p className="text-xs text-[#fa4d01]">Fields marked * are required.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="Pay Frequency *">
-            <select value={form.frequency} onChange={(event) => chooseFrequency(event.target.value as Payroll["frequency"])} className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm">
-              <option>Monthly</option>
-              <option>Weekly</option>
-              <option>Daily</option>
-            </select>
+            <SettingsSelect ariaLabel="Pay frequency" widthClass="w-full" value={form.frequency} options={["Monthly", "Weekly", "Daily"]} onChange={(value) => chooseFrequency(value as Payroll["frequency"])} />
           </Field>
           <Field label="Currency">
             <input readOnly value="NGN · Nigerian naira" className="h-11 w-full rounded-lg border border-[#dce4de] bg-[#f4f6f3] px-3 text-sm" />
@@ -108,41 +124,28 @@ export default function EditPayrollPage() {
           {form.frequency === "Weekly" ? (
             <>
               <Field label="Week Starts *">
-                <select className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm" value={form.weekStart} onChange={(event) => setForm({ ...form, weekStart: event.target.value })}>
-                  {weekDays.map((day) => <option key={day}>{day}</option>)}
-                </select>
+                <SettingsSelect ariaLabel="Week starts" widthClass="w-full" value={form.weekStart || "Monday"} options={weekDays} onChange={(weekStart) => setForm({ ...form, weekStart })} />
               </Field>
               <Field label="Week Ends">
                 <input readOnly value={weekDays[(weekDays.indexOf(form.weekStart || "Monday") + 6) % 7]} className="h-11 w-full rounded-lg border border-[#dce4de] bg-[#f4f6f3] px-3 text-sm" />
               </Field>
               <Field label="Regular Payday *">
-                <select className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm" value={form.payday} onChange={(event) => setForm({ ...form, payday: event.target.value })}>
-                  {weekPaydays.map((option) => <option key={option}>{option}</option>)}
-                </select>
+                <SettingsSelect ariaLabel="Regular payday" widthClass="w-full" value={form.payday} options={[...weekPaydays]} onChange={(payday) => setForm({ ...form, payday })} />
               </Field>
               <Field label="Withdrawal Cut-Off *">
-                <select className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm" value={form.cutoff} onChange={(event) => setForm({ ...form, cutoff: event.target.value })}>
-                  {weekCutoffs.map((option) => <option key={option}>{option}</option>)}
-                </select>
+                <SettingsSelect ariaLabel="Withdrawal cut-off" widthClass="w-full" value={form.cutoff} options={[...weekCutoffs]} onChange={(cutoff) => setForm({ ...form, cutoff })} />
               </Field>
             </>
           ) : form.frequency === "Daily" ? (
             <>
               <Field label="Regular Payday *">
-                <select className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm" value={dayPayday} onChange={(event) => setDayPayday(event.target.value)}>
-                  <option>Following calendar day</option>
-                  <option>Same workday</option>
-                </select>
+                <SettingsSelect ariaLabel="Regular payday" widthClass="w-full" value={dayPayday} options={["Following calendar day", "Same workday"]} onChange={setDayPayday} />
               </Field>
               <Field label="Payout Time *">
-                <select className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm" value={form.payoutTime} onChange={(event) => setForm({ ...form, payoutTime: event.target.value })}>
-                  {payoutTimes.map((time) => <option key={time}>{time}</option>)}
-                </select>
+                <SettingsSelect ariaLabel="Payout time" widthClass="w-full" value={form.payoutTime || "18:00 WAT"} options={payoutTimes} onChange={(payoutTime) => setForm({ ...form, payoutTime })} />
               </Field>
               <Field label="Cut-Off On Workday *">
-                <select className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3 text-sm" value={dayCutoff} onChange={(event) => setDayCutoff(event.target.value)}>
-                  {cutoffTimes.map((time) => <option key={time}>{time}</option>)}
-                </select>
+                <SettingsSelect ariaLabel="Cut-off on workday" widthClass="w-full" value={dayCutoff} options={cutoffTimes} onChange={setDayCutoff} />
               </Field>
               <Field label="Earning Period">
                 <input readOnly value="One workday" className="h-11 w-full rounded-lg border border-[#dce4de] bg-[#f4f6f3] px-3 text-sm" />
@@ -201,9 +204,8 @@ export default function EditPayrollPage() {
           </p>
         </div>
         {error ? <p className="mt-3 text-sm text-[#b42318]">{error}</p> : null}
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link href="/settings/payroll" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm">Back to settings</Link>
-          <button type="button" onClick={save} className="h-10 min-w-[140px] rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white">Save cycle</button>
+        <div className="mt-5">
+          <button type="button" onClick={save} className="h-10 min-w-[140px] rounded-lg bg-[#113829] px-4 text-sm font-medium text-white">Save cycle</button>
         </div>
       </section>
       <p className="mt-4 text-sm text-[#4e6358]">Need a hand getting set up? <Link href="/help" className="font-semibold text-[#0f2a1f] underline">Contact Wageet support</Link></p>

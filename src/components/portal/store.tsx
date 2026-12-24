@@ -11,6 +11,8 @@ import {
   payroll as seedPayroll,
   policy as seedPolicy,
   profile as seedProfile,
+  importedRecords,
+  pastRecord,
   records as seedRecords,
   requests as seedRequests,
   roles as seedRoles,
@@ -122,7 +124,7 @@ type PortalStore = {
   saveInvitationResults: (rows: InvitationResult[]) => void;
   markEmployeesAdded: () => void;
   saveSetupBank: (email: string, details: string) => void;
-  markRecordsSubmitted: () => void;
+  markRecordsSubmitted: (kind?: "november" | "past") => void;
   startFunding: (amount: number) => string | null;
   confirmFunding: () => void;
   completeFunding: (amount?: number) => void;
@@ -363,13 +365,19 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         if (!input.date) return "Enter the work date.";
         if (!Number(input.hours)) return "Enter the hours.";
         if (!Number.isFinite(input.amount) || input.amount <= 0) return "Enter the earnings.";
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const parsed = input.date.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+        const month = parsed ? months.findIndex((item) => item.toLowerCase() === parsed[2].slice(0, 3).toLowerCase()) : -1;
+        const date = parsed && month >= 0 ? `${Number(parsed[1])} ${months[month]} ${parsed[3]}` : input.date;
+        const iso = parsed && month >= 0 ? `${parsed[3]}-${String(month + 1).padStart(2, "0")}-${String(Number(parsed[1])).padStart(2, "0")}` : input.date;
+        const codes: Record<string, string> = { ada: "EMP001", tomi: "EMP002", ngozi: "EMP004", fatima: "EMP005" };
         const next: WorkRecord = {
           id: `r-${records.length + 1}`,
           employeeId: person.id,
           name: person.name,
-          code: person.code,
-          date: input.date,
-          iso: input.date,
+          code: codes[person.id] ?? person.code,
+          date,
+          iso,
           hours: input.hours,
           amount: input.amount,
           status: "Confirmed",
@@ -585,7 +593,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setDeliveryRows((current) =>
           current.map((row) =>
             row.id === "d3"
-              ? { ...row, status: "Completed", kind: "recovered", records: "9 records received · 9 posted", received: "12 Nov 2026 · 08:00", window: "12 Nov · 08:00 / 08:00" }
+              ? { ...row, status: "Completed", kind: "recovered", records: "9 received · 9 posted", received: "12 Nov 2026 · 08:00", window: "12 Nov · 08:00 / Retry" }
               : row,
           ),
         );
@@ -649,7 +657,12 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         });
         setToast({ message: "Bank details submitted for verification." });
       },
-      markRecordsSubmitted: () => {
+      markRecordsSubmitted: (kind = "november") => {
+        setRecords((current) => {
+          const extras = kind === "past" ? [pastRecord] : importedRecords;
+          const ids = new Set(current.map((record) => record.id));
+          return [...extras.filter((record) => !ids.has(record.id)), ...current];
+        });
         setRecordsSubmitted(true);
         setToast({ message: "Work records submitted." });
       },
@@ -748,6 +761,31 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         if (patch.fundingAmount !== undefined) setFundingAmount(patch.fundingAmount);
         if (patch.fundingPhase) setFundingPhase(patch.fundingPhase);
         if (patch.payrollPhase) setPayrollPhase(patch.payrollPhase);
+        if (patch.payrollFrequency === "Weekly") {
+          setPayroll({ frequency: "Weekly", start: "1 Nov 2026", end: "30 Nov 2026", payday: "Day after the week ends", cutoff: "2 days before payday", weekStart: "Monday" });
+        } else if (patch.payrollFrequency === "Daily") {
+          setPayroll({ frequency: "Daily", start: "1 Nov 2026", end: "30 Nov 2026", payday: "Following calendar day at 18:00 WAT", cutoff: "On the workday at 23:59 WAT", payoutTime: "18:00 WAT" });
+        } else         if (patch.payrollFrequency === "Monthly") {
+          setPayroll(seedPayroll);
+        }
+        if (patch.integrationApi || patch.integrationSftp) {
+          setIntegrations((current) =>
+            current.map((item) => {
+              if (item.id === "api" && patch.integrationApi) return { ...item, state: patch.integrationApi };
+              if (item.id === "sftp" && patch.integrationSftp) return { ...item, state: patch.integrationSftp };
+              return item;
+            }),
+          );
+        }
+        if (patch.heldReview !== undefined) {
+          setOpenAttention((current) => {
+            const rest = current.filter((item) => item.source !== "Payroll sync");
+            const held = attention.filter((item) => item.source === "Payroll sync");
+            if (patch.heldReview === 2) return [...rest, ...held];
+            if (patch.heldReview === 1) return [...rest, held[0]].filter(Boolean);
+            return rest;
+          });
+        }
         if (patch.salaryPayer === "wageet") setSalarySetupStarted(true);
         if (patch.salaryPayer === "organisation") setSalarySetupStarted(false);
       },

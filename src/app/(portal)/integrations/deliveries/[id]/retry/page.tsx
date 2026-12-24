@@ -1,13 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import { Field, Modal, inputClass } from "@/components/portal/ui";
-import { DarkButton, IntIcon, LineButton, Panel } from "@/components/portal/integrations-ui";
+import { Suspense, useEffect, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { CredentialField, DarkButton, InfoBanner, IntDialog, IntField, IntIcon, LineButton, Panel, Rows, intInputClass } from "@/components/portal/integrations-ui";
 import { usePortal } from "@/components/portal/store";
 
 export default function RetryDeliveryPage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading retry…</p>}>
+      <RetryDelivery />
+    </Suspense>
+  );
+}
+
+function RetryDelivery() {
   const params = useParams<{ id: string }>();
+  const search = useSearchParams();
   const router = useRouter();
   const portal = usePortal();
   const [token, setToken] = useState("•••• •••• •••• 6842");
@@ -15,6 +23,11 @@ export default function RetryDeliveryPage() {
   const [tokenOpen, setTokenOpen] = useState(false);
   const [rejected, setRejected] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setTokenOpen(search.get("token") === "1");
+    setRejected(search.get("error") === "1");
+  }, [search]);
 
   function retry() {
     const result = portal.retryDelivery(token);
@@ -26,47 +39,48 @@ export default function RetryDeliveryPage() {
       setError(result);
       return;
     }
-    router.push(`/integrations/deliveries/${params.id}`);
+    router.push("/integrations/deliveries/d4");
   }
 
   return (
     <div className="px-4 py-5 sm:px-6">
-      <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">Retry payroll delivery</h1>
-      <p className="mt-1 text-sm text-[#4e6358]">Use a current payroll token to retry the missed delivery.</p>
+      <h1 className="text-[24px] font-semibold tracking-[-0.4px] text-[#09090b]">Retry payroll delivery</h1>
+      <p className="mt-1 text-sm text-[#646a6b]">Use a current payroll token to retry the missed delivery.</p>
       <Panel className="mt-5 max-w-3xl">
-        <h2 className="font-semibold text-[#162e25]">Payroll API credentials</h2>
+        <h2 className="text-base font-medium text-[#09090b]">Payroll API credentials</h2>
         <div className="mt-4">
-          <Field label="New access token" error={error}>
-            <span className="flex gap-2">
-              <input className={inputClass} value={token} onChange={(event) => setToken(event.target.value)} />
-              <button type="button" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#e4e4e7]" aria-label="Update access token" onClick={() => setTokenOpen(true)}>
-                <IntIcon name="key" />
-              </button>
-            </span>
-          </Field>
+          <CredentialField label="New access token" value={token} onChange={setToken} onOpen={() => setTokenOpen(true)} />
+          {error ? <p className="mt-1 text-xs text-[#b42318]">{error}</p> : null}
         </div>
-        <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between gap-4"><dt className="text-[#71717a]">Retry delivery</dt><dd className="font-medium text-[#162e25]">12 Nov 2026 · 08:00 WAT</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-[#71717a]">Endpoint</dt><dd className="font-medium text-[#162e25]">https://payroll.example/approved</dd></div>
-        </dl>
-        <p className="mt-3 text-sm text-[#4e6358]">Wageet checks employee IDs and work dates to prevent duplicate earnings.</p>
+        <Rows
+          rows={[
+            ["Retry delivery", "12 Nov 2026 · 08:00 WAT"],
+            ["Endpoint", "https://payroll.example/approved"],
+          ]}
+        />
+        <div className="mt-3">
+          <InfoBanner>Wageet checks employee IDs and work dates to prevent duplicate earnings.</InfoBanner>
+        </div>
         <div className="mt-5 flex justify-end gap-2">
           <LineButton href={`/integrations/deliveries/${params.id}`}>Cancel</LineButton>
-          <DarkButton onClick={retry}>Test and retry</DarkButton>
+          <DarkButton onClick={retry}>
+            <IntIcon name="sync" />
+            Test and retry
+          </DarkButton>
         </div>
       </Panel>
-      <Modal open={tokenOpen} title="Update access token" description="Use a read-only token from your payroll system." onClose={() => setTokenOpen(false)}>
-        <Field label="New access token"><input className={inputClass} value={draft} onChange={(event) => setDraft(event.target.value)} /></Field>
-        <p className="mt-2 text-sm text-[#4e6358]">The credential will be tested before the connection is saved.</p>
+      <IntDialog open={tokenOpen} title="Update access token" description="Use a read-only token from your payroll system." onClose={() => setTokenOpen(false)}>
+        <IntField label="New access token"><input className={intInputClass} value={draft} onChange={(event) => setDraft(event.target.value)} /></IntField>
+        <div className="mt-3"><InfoBanner>The credential will be tested before the connection is saved.</InfoBanner></div>
         <button type="button" className="mt-3 text-sm font-medium text-[#1a6849]" onClick={() => setDraft("•••• •••• •••• 3271")}>Use previously saved token · ending 3271</button>
         <div className="mt-4 flex justify-end gap-2">
           <LineButton onClick={() => setTokenOpen(false)}>Cancel</LineButton>
           <DarkButton onClick={() => { setToken(draft); setTokenOpen(false); }}>Use credential</DarkButton>
         </div>
-      </Modal>
-      <Modal open={rejected} title="Connection test failed" description="The payroll system rejected this token. Replace it with a current read-only token, then test again." onClose={() => setRejected(false)}>
+      </IntDialog>
+      <IntDialog open={rejected} title="Connection test failed" description="The payroll system rejected this token. Replace it with a current read-only token, then test again." onClose={() => setRejected(false)} icon="alert">
         <div className="flex justify-end"><DarkButton onClick={() => setRejected(false)}>Back to retry</DarkButton></div>
-      </Modal>
+      </IntDialog>
     </div>
   );
 }

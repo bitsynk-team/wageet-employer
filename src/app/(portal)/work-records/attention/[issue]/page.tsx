@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DarkButton, OutlineLink, RecordActions, RecordCard, RecordLine, RecordNote } from "@/components/portal/records-ui";
+import { DarkButton, RecordActions, RecordCard, RecordFieldSelect, RecordHeading, RecordLine, RecordNote, workRecordCode } from "@/components/portal/records-ui";
 import { usePortal } from "@/components/portal/store";
 import { naira } from "@/lib/mock-data";
 
@@ -19,7 +19,8 @@ function LeaveReview() {
   const portal = usePortal();
   const router = useRouter();
   return (
-    <Frame title="Review unpaid leave" meta="Salary accrual · Ada Okafor · EMP001">
+    <div className="px-4 py-4">
+      <RecordHeading title="Review unpaid leave" subtitle="Salary accrual · Ada Okafor · EMP001" />
       <RecordCard>
         <h2 className="text-base font-semibold text-[#0f2a1f]">12 November 2026</h2>
         <dl className="mt-2">
@@ -31,20 +32,22 @@ function LeaveReview() {
         </dl>
         <RecordNote>The adjustment keeps the original accrual in the record history. Any settled excess is flagged for payroll review.</RecordNote>
         <RecordActions>
-          <OutlineLink href="/work-records">Back</OutlineLink>
-          <DarkButton onClick={() => { portal.resolveAttention("leave"); portal.notify("Leave adjustment applied."); router.push("/work-records"); }}>Apply leave adjustment</DarkButton>
+          <DarkButton onClick={() => { portal.resolveAttention("leave"); portal.notify("Leave adjustment applied."); router.push("/work-records?saved=1"); }}>Apply leave adjustment</DarkButton>
         </RecordActions>
       </RecordCard>
-    </Frame>
+    </div>
   );
 }
 
 function MatchReview() {
   const portal = usePortal();
   const router = useRouter();
-  const [employeeId, setEmployeeId] = useState("fatima");
+  const employees = portal.employees.filter((person) => person.status !== "Invited");
+  const options = employees.map((person) => `${person.name} · ${workRecordCode(person.id, person.code)}`);
+  const [label, setLabel] = useState("Fatima Yusuf · EMP005");
   return (
-    <Frame title="Match employee ID" meta="Payroll API · Row 4 · Work date 12 Nov 2026">
+    <div className="px-4 py-4">
+      <RecordHeading title="Match employee ID" subtitle="Payroll API · Row 4 · Work date 12 Nov 2026" />
       <RecordCard title="Unmatched employee">
         <dl className="mt-2">
           <RecordLine label="Source employee" value="Fatima Yusuf · EMP020" />
@@ -52,23 +55,19 @@ function MatchReview() {
           <RecordLine label="Reason held" value="EMP020 is not an employee ID in this organisation." />
         </dl>
         <label className="mt-4 block text-sm">
-          <span className="mb-1 block font-medium text-[#0f2a1f]">Matching employee at {portal.workspaceName}</span>
-          <select className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3" value={employeeId} onChange={(event) => setEmployeeId(event.target.value)}>
-            {portal.employees.map((person) => <option key={person.id} value={person.id}>{person.name} · {person.code}</option>)}
-          </select>
+          <span className="mb-1 block font-medium text-[#0f2a1f]">Matching employee at Acme Foods</span>
+          <RecordFieldSelect ariaLabel="Matching employee" value={label} options={options} onChange={setLabel} />
         </label>
-        <RecordNote>Confirm this match for this record only. Fix the employee ID in the payroll source for future deliveries.</RecordNote>
+        <RecordNote tone="blue">Confirm this match for this record only. Fix the employee ID in the payroll source for future deliveries.</RecordNote>
         <RecordActions>
-          <OutlineLink href="/work-records">Back</OutlineLink>
           <DarkButton onClick={() => {
-            const person = portal.employees.find((item) => item.id === employeeId);
             portal.resolveAttention("emp020");
-            portal.notify(`EMP020 matched to ${person?.name ?? "the employee"}.`);
-            router.push("/work-records");
+            portal.notify(`EMP020 matched to ${label.split(" · ")[0]}.`);
+            router.push("/work-records/held");
           }}>Confirm match and post</DarkButton>
         </RecordActions>
       </RecordCard>
-    </Frame>
+    </div>
   );
 }
 
@@ -76,7 +75,8 @@ function ConflictReview() {
   const portal = usePortal();
   const router = useRouter();
   return (
-    <Frame title="Compare work records" meta="Payroll API · Tomi Adebayo · EMP002 · 12 Nov 2026">
+    <div className="px-4 py-4">
+      <RecordHeading title="Compare work records" subtitle="Payroll API · Tomi Adebayo · EMP002 · 12 Nov 2026" />
       <RecordCard title="Changed earnings">
         <div className="mt-3 max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-[#eef0ea] [&_th]:whitespace-nowrap">
           <table className="w-full min-w-[520px] text-left text-sm">
@@ -86,30 +86,19 @@ function ConflictReview() {
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t border-[#f0f2f0]"><td className="px-3 py-3">Already confirmed</td><td>8.0</td><td>{naira(12000)}</td></tr>
-              <tr className="border-t border-[#f0f2f0]"><td className="px-3 py-3">Approved payroll update</td><td>7.0</td><td>{naira(10500)}</td></tr>
-              <tr className="border-t border-[#f0f2f0]"><td className="px-3 py-3">Difference if accepted</td><td /><td>−₦1,500</td></tr>
+              <tr className="border-t border-[#f0f2f0]"><td className="px-3 py-3">Already confirmed</td><td className="px-3 py-3">8.0</td><td className="px-3 py-3">{naira(12000)}</td></tr>
+              <tr className="border-t border-[#f0f2f0]"><td className="px-3 py-3">Approved payroll update</td><td className="px-3 py-3">7.0</td><td className="px-3 py-3">{naira(10500)}</td></tr>
+              <tr className="border-t border-[#f0f2f0]"><td className="px-3 py-3">Difference if accepted</td><td className="px-3 py-3" /><td className="px-3 py-3">−₦1,500</td></tr>
             </tbody>
           </table>
         </div>
         <RecordLine label="Reason supplied by payroll" value="Revised approved hours" />
-        <RecordNote>Apply only the difference. Keeping the current record dismisses this incoming change.</RecordNote>
+        <RecordNote tone="blue">Apply only the difference. Keeping the current record dismisses this incoming change.</RecordNote>
         <RecordActions>
-          <OutlineLink href="/work-records">Back</OutlineLink>
-          <button type="button" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm" onClick={() => { portal.resolveAttention("tomi"); portal.notify("Current record kept."); router.push("/work-records"); }}>Keep current record</button>
-          <DarkButton onClick={() => { portal.resolveAttention("tomi"); portal.notify("Approved update applied. Difference −₦1,500."); router.push("/work-records"); }}>Apply −₦1,500</DarkButton>
+          <button type="button" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm" onClick={() => { portal.resolveAttention("tomi"); portal.notify("Current record kept."); router.push("/work-records/held"); }}>Keep current record</button>
+          <DarkButton onClick={() => { portal.resolveAttention("tomi"); portal.notify("Approved update applied. Difference −₦1,500."); router.push("/work-records/held"); }}>Apply −₦1,500</DarkButton>
         </RecordActions>
       </RecordCard>
-    </Frame>
-  );
-}
-
-function Frame({ title, meta, children }: { title: string; meta: string; children: React.ReactNode }) {
-  return (
-    <div className="px-4 py-4">
-      <h1 className="text-[22px] font-semibold text-[#0f2a1f]">{title}</h1>
-      <p className="mt-1 text-sm text-[#526459]">{meta}</p>
-      {children}
     </div>
   );
 }

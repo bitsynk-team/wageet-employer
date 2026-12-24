@@ -1,14 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Field, Modal, inputClass } from "@/components/portal/ui";
-import { DarkButton, IntIcon, LineButton, Panel, ScheduleField, SideFacts, apiSchedules } from "@/components/portal/integrations-ui";
+import { Suspense, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CredentialField, DarkButton, InfoBanner, IntDialog, IntField, IntIcon, LineButton, Panel, ScheduleField, SideFacts, apiSchedules, intInputClass } from "@/components/portal/integrations-ui";
 import { usePortal } from "@/components/portal/store";
 
 export default function ConfigureApiPage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading payroll API…</p>}>
+      <ConfigureApi />
+    </Suspense>
+  );
+}
+
+function ConfigureApi() {
   const portal = usePortal();
   const router = useRouter();
+  const params = useSearchParams();
   const source = portal.integrations.find((item) => item.id === "api");
   const [group, setGroup] = useState(source?.group ?? "Hourly staff");
   const [endpoint, setEndpoint] = useState(source?.location ?? "https://payroll.example/approved");
@@ -18,6 +26,13 @@ export default function ConfigureApiPage() {
   const [tokenOpen, setTokenOpen] = useState(false);
   const [draft, setDraft] = useState("•••• •••• •••• 6842");
   const [rejected, setRejected] = useState(false);
+  const scheduleOpen = params.get("schedule") === "1";
+
+  useEffect(() => {
+    setTokenOpen(params.get("token") === "1");
+    setRejected(params.get("error") === "1");
+    if (params.get("expired") === "1") setToken("•••• •••• •••• 3271");
+  }, [params]);
 
   function save() {
     const result = portal.saveApiConnection({ group, endpoint, token, schedule });
@@ -34,37 +49,33 @@ export default function ConfigureApiPage() {
 
   return (
     <div className="px-4 py-5 sm:px-6">
-      <h1 className="text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">Configure payroll API</h1>
-      <p className="mt-1 text-sm text-[#4e6358]">Choose the records and delivery schedule for {portal.workspaceName}.</p>
+      <h1 className="text-[24px] font-semibold tracking-[-0.4px] text-[#09090b]">Configure payroll API</h1>
+      <p className="mt-1 text-sm text-[#646a6b]">Choose the records and delivery schedule for {portal.workspaceName}.</p>
       <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
         <Panel>
-          <h2 className="font-semibold text-[#162e25]">Connection details</h2>
+          <h2 className="text-base font-medium text-[#09090b]">Connection details</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <Field label="Source name"><input className={inputClass} value="Payroll API" readOnly /></Field>
-            <Field label="Employee group"><input className={inputClass} value={group} onChange={(event) => setGroup(event.target.value)} /></Field>
+            <IntField label="Source name"><input className={intInputClass} value="Payroll API" readOnly /></IntField>
+            <IntField label="Employee group"><input className={intInputClass} value={group} onChange={(event) => setGroup(event.target.value)} /></IntField>
           </div>
           <div className="mt-3">
-            <Field label="Endpoint"><input className={inputClass} value={endpoint} onChange={(event) => setEndpoint(event.target.value)} /></Field>
+            <IntField label="Endpoint"><input className={intInputClass} value={endpoint} onChange={(event) => setEndpoint(event.target.value)} /></IntField>
           </div>
           <div className="mt-3">
-            <Field label="Access token">
-              <span className="flex gap-2">
-                <input className={inputClass} value={token} onChange={(event) => setToken(event.target.value)} />
-                <button type="button" className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#e4e4e7]" aria-label="Update access token" onClick={() => setTokenOpen(true)}>
-                  <IntIcon name="key" />
-                </button>
-              </span>
-            </Field>
+            <CredentialField label="Access token" value={token} onChange={setToken} onOpen={() => setTokenOpen(true)} />
           </div>
-          <h2 className="mt-6 font-semibold text-[#162e25]">Delivery schedule</h2>
-          <p className="mt-1 text-sm text-[#4e6358]">Times follow the organisation’s timezone, Africa/Lagos.</p>
+          <h2 className="mt-6 text-base font-medium text-[#09090b]">Delivery schedule</h2>
+          <p className="mt-1 text-sm text-[#646a6b]">Times follow the organisation’s timezone, Africa/Lagos.</p>
           <div className="mt-3">
-            <ScheduleField label="Expected delivery" value={schedule} options={apiSchedules} onChange={setSchedule} />
+            <ScheduleField label="Expected delivery" value={schedule} options={apiSchedules} onChange={setSchedule} openOnMount={scheduleOpen} />
           </div>
           {error ? <p className="mt-3 text-sm text-[#b42318]">{error}</p> : null}
           <div className="mt-5 flex justify-end gap-2">
             <LineButton href={source?.state === "Connected" ? "/integrations/api" : "/integrations"}>Cancel</LineButton>
-            <DarkButton onClick={save}>Test and save</DarkButton>
+            <DarkButton onClick={save}>
+              <IntIcon name="save" />
+              Test and save
+            </DarkButton>
           </div>
         </Panel>
         <SideFacts
@@ -77,11 +88,11 @@ export default function ConfigureApiPage() {
           ]}
         />
       </div>
-      <Modal open={tokenOpen} title="Update access token" description="Use a read-only token from your payroll system." onClose={() => setTokenOpen(false)}>
-        <Field label="New access token">
-          <input className={inputClass} value={draft} onChange={(event) => setDraft(event.target.value)} />
-        </Field>
-        <p className="mt-2 text-sm text-[#4e6358]">The credential will be tested before the connection is saved.</p>
+      <IntDialog open={tokenOpen} title="Update access token" description="Use a read-only token from your payroll system." onClose={() => setTokenOpen(false)}>
+        <IntField label="New access token">
+          <input className={intInputClass} value={draft} onChange={(event) => setDraft(event.target.value)} />
+        </IntField>
+        <div className="mt-3"><InfoBanner>The credential will be tested before the connection is saved.</InfoBanner></div>
         <button type="button" className="mt-3 text-sm font-medium text-[#1a6849]" onClick={() => setDraft("•••• •••• •••• 3271")}>
           Use previously saved token · ending 3271
         </button>
@@ -96,12 +107,12 @@ export default function ConfigureApiPage() {
             Use credential
           </DarkButton>
         </div>
-      </Modal>
-      <Modal open={rejected} title="Connection test failed" description="The payroll system rejected this token. Replace it with a current read-only token, then test again." onClose={() => setRejected(false)}>
+      </IntDialog>
+      <IntDialog open={rejected} title="Connection test failed" description="The payroll system rejected this token. Replace it with a current read-only token, then test again." onClose={() => setRejected(false)} icon="alert">
         <div className="flex justify-end">
           <DarkButton onClick={() => setRejected(false)}>Back to setup</DarkButton>
         </div>
-      </Modal>
+      </IntDialog>
     </div>
   );
 }

@@ -89,7 +89,7 @@ function PayrollDeductions() {
             <span className={`inline-flex size-[42px] items-center justify-center rounded-[11px] ${fileDelivery ? "bg-[#fff4e5]" : "bg-[#e1f4ef]"}`}>
               <img src={fileDelivery ? "/icons/int/sheet.svg" : "/icons/int/api.svg"} alt="" className="size-[22px]" />
             </span>
-            <StatusChip label={locked ? "Locked" : fileDelivery ? "File upload" : "Automatic"} tone={locked ? "muted" : "blue"} />
+            <StatusChip label={locked ? "Locked" : fileDelivery ? "File upload" : "Automatic"} tone={locked ? "muted" : fileDelivery ? "blue" : "blue"} />
           </div>
           <h2 className="mt-3 text-[18px] font-medium text-[#09090b]">Send withdrawal deductions</h2>
           <p className="mt-1 text-sm text-[#646a6b]">{locked ? "The amounts and payroll IDs are saved for this cycle." : fileDelivery ? "Import the workbook into PaidHR, then return the updated payroll report." : "Send settled withdrawals to payroll and check the results automatically."}</p>
@@ -207,20 +207,20 @@ function DeliveryOption({ label, icon, selected, onClick }: { label: string; ico
 
 function StatusChip({ label, tone }: { label: string; tone: "green" | "blue" | "amber" | "muted" }) {
   const styles = {
-    green: "bg-[#e1f4ef] text-[#1a6849]",
-    blue: "bg-[#eaf2f9] text-[#245c85]",
-    amber: "bg-[#fff4e8] text-[#9a6700]",
-    muted: "bg-[#eceeec] text-[#4e6358]",
+    green: "bg-[#e1f4ef] text-[#236355]",
+    blue: "bg-[#eef3f8] text-[#315c87]",
+    amber: "bg-[#fff4e5] text-[#855211]",
+    muted: "bg-[#f6f7f7] text-[#646a6b]",
   } as const;
   const dots = {
-    green: "bg-[#1a6849]",
-    blue: "bg-[#245c85]",
-    amber: "bg-[#c2410c]",
-    muted: "bg-[#4e6358]",
+    green: "bg-[#236355]",
+    blue: "bg-[#315c87]",
+    amber: "bg-[#855211]",
+    muted: "bg-[#646a6b]",
   } as const;
   return (
-    <span className={`inline-flex h-[22px] items-center gap-1.5 rounded px-2 text-[11px] font-medium ${styles[tone]}`}>
-      <span className={`size-[5px] rounded-full ${dots[tone]}`} />
+    <span className={`inline-flex h-[22px] items-center gap-[5px] rounded px-[7px] text-[12px] font-medium ${styles[tone]}`}>
+      <span className={`size-[5px] rounded-[3px] ${dots[tone]}`} />
       {label}
     </span>
   );
