@@ -23,7 +23,7 @@ export default function EmployeesPage() {
 
 function EmployeesContent() {
   const params = useSearchParams();
-  return <Directory key={params.get("invite") ?? "list"} initialInvite={params.get("invite") === "1"} initialTab={params.get("view") === "invited" ? "invited" : "all"} />;
+  return <Directory key={`${params.get("invite") ?? "list"}-${params.get("view") ?? "all"}`} initialInvite={params.get("invite") === "1"} initialTab={params.get("view") === "invited" ? "invited" : "all"} />;
 }
 
 function Directory({ initialInvite, initialTab }: { initialInvite: boolean; initialTab: "all" | "invited" }) {

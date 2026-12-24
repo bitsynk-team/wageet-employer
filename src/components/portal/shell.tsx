@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { cn } from "cn";
 import { Icon } from "@/components/portal/icons";
 import { usePortal } from "@/components/portal/store";
+import { StateMenu } from "@/components/portal/state-menu";
 
 const mainNav = [
   { href: "/dashboard", label: "Dashboard", icon: "home" },
@@ -345,6 +346,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </div>
+      <StateMenu />
       {portal.toast ? (
         <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#0f2a1f] px-4 py-2 text-sm text-white">
           {portal.toast.message}

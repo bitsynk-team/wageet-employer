@@ -1,17 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { naira } from "@/lib/mock-data";
-import { octoberSalaries, payrollWithdrawals, salaryPeople, septemberSalaries } from "@/lib/salary-data";
+import { octoberSalaries, payrollWithdrawals, salaryPeople, septemberSalaries, type PayrollPhase } from "@/lib/salary-data";
 import { CycleSelect } from "@/components/portal/ui";
 import { usePortal } from "@/components/portal/store";
 
 const cycles = ["November 2026", "October 2026", "September 2026"];
 
 export default function PayrollRunsPage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading payroll runs…</p>}>
+      <PayrollRuns />
+    </Suspense>
+  );
+}
+
+function PayrollRuns() {
   const portal = usePortal();
-  const [cycle, setCycle] = useState(cycles[0]);
+  const params = useSearchParams();
+  const requestedCycle = params.get("cycle") === "October" ? "October 2026" : params.get("cycle") === "September" ? "September 2026" : "November 2026";
+  const [cycle, setCycle] = useState(requestedCycle);
+  useEffect(() => {
+    setCycle(requestedCycle);
+  }, [requestedCycle]);
+  useEffect(() => {
+    const requested = params.get("state");
+    const payer = params.get("payer");
+    if (!requested && payer !== "wageet") return;
+    portal.applyUiReview({
+      salaryPayer: payer === "wageet" ? "wageet" : "organisation",
+      salaryEnabled: payer === "wageet",
+      payrollPhase: (requested as PayrollPhase) || (payer === "wageet" ? "approval" : "ready"),
+    });
+    // Apply a designed payroll overview state from the query string.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
   const history = cycle !== "November 2026";
   const wageetPays = portal.salaryPayer === "wageet" && portal.salaryEnabled;
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { DateField, parsePortalDate } from "@/components/portal/date-field";
 import { StatusPill } from "@/components/portal/ui";
@@ -30,6 +30,9 @@ function RecordsDirectory() {
   const portal = usePortal();
   const params = useSearchParams();
   const [tab, setTab] = useState<"records" | "submissions">(params.get("view") === "submissions" ? "submissions" : "records");
+  useEffect(() => {
+    setTab(params.get("view") === "submissions" ? "submissions" : "records");
+  }, [params]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("All statuses");
   const [sort, setSort] = useState("Newest first");

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { naira } from "@/lib/mock-data";
 import type { Policy } from "@/lib/types";
@@ -18,8 +18,11 @@ export default function AccessPolicyPage() {
 
 function PolicyView() {
   const portal = usePortal();
-  const initial = useSearchParams().get("view") === "scheduled" ? "scheduled" : "current";
-  const [tab, setTab] = useState<"current" | "scheduled">(initial);
+  const params = useSearchParams();
+  const [tab, setTab] = useState<"current" | "scheduled">(params.get("view") === "scheduled" ? "scheduled" : "current");
+  useEffect(() => {
+    setTab(params.get("view") === "scheduled" ? "scheduled" : "current");
+  }, [params]);
   const [cancelOpen, setCancelOpen] = useState(false);
   const scheduled = portal.scheduledPolicy;
   const viewing = tab === "scheduled" && scheduled ? scheduled : portal.policy;
