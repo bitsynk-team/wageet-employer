@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { OutlineLink, RecordActions, RecordCard, RecordNote } from "@/components/portal/records-ui";
+import { RecordHeading, RecordIcon, RecordNote } from "@/components/portal/records-ui";
 
 export default function PastUploadPage() {
   const router = useRouter();
@@ -16,30 +16,31 @@ export default function PastUploadPage() {
 
   return (
     <div className="px-4 py-4">
-      <h1 className="text-[22px] font-semibold text-[#0f2a1f]">Upload past-period records</h1>
-      <p className="mt-1 text-sm text-[#526459]">Keep the original work dates when submitting a previous payroll period.</p>
-      <RecordCard>
+      <RecordHeading title="Upload past-period records" subtitle="Keep the original work dates when submitting a previous payroll period." />
+      <section className="mt-4 max-w-[760px] rounded-2xl border border-[#e6e8e3] bg-[#f7f8f6] p-5">
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="text-xs text-[#71717a]">Original payroll period</p>
-            <p className="text-sm font-medium text-[#0f2a1f]">October 2026 · Frozen</p>
-          </div>
-          <div>
-            <p className="text-xs text-[#71717a]">Posting period</p>
-            <p className="text-sm font-medium text-[#0f2a1f]">November 2026 · Open</p>
-          </div>
+          <label className="block text-sm">
+            <span className="font-medium text-[#162e25]">Original payroll period</span>
+            <input readOnly value="October 2026 · Frozen" className="mt-1.5 h-11 w-full rounded-lg border border-[#e4e4e7] bg-white px-3 text-sm text-[#162e25]" />
+          </label>
+          <label className="block text-sm">
+            <span className="font-medium text-[#162e25]">Posting period</span>
+            <input readOnly value="November 2026 · Open" className="mt-1.5 h-11 w-full rounded-lg border border-[#e4e4e7] bg-white px-3 text-sm text-[#162e25]" />
+          </label>
         </div>
         <RecordNote>The frozen October snapshot is preserved. Confirmed records post to the open November cycle.</RecordNote>
-        <div className="mt-4">
-          <p className="text-sm font-medium text-[#0f2a1f]">Upload a CSV or Excel file</p>
-          <p className="mt-1 text-sm text-[#526459]">Include the original work date for each employee.</p>
+        <div
+          className="mt-4 flex flex-col items-center rounded-xl border border-dashed border-[#d5ddd6] bg-white px-4 py-6 text-center"
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => { event.preventDefault(); onFile(event.dataTransfer.files?.[0]); }}
+        >
+          <RecordIcon name="upload-lg" className="size-6" />
+          <p className="mt-2 text-sm font-semibold text-[#162e25]">Upload a CSV or Excel file</p>
+          <p className="mt-0.5 text-xs text-[#71717a]">Include the original work date for each employee.</p>
+          <button type="button" className="mt-3 inline-flex h-9 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm text-[#162e25]" onClick={() => fileRef.current?.click()}>Choose file</button>
+          <input ref={fileRef} type="file" accept=".csv,.xlsx" className="sr-only" onChange={(event) => onFile(event.target.files?.[0])} />
         </div>
-        <input ref={fileRef} type="file" accept=".csv,.xlsx" className="sr-only" onChange={(event) => onFile(event.target.files?.[0])} />
-        <RecordActions>
-          <OutlineLink href="/work-records/upload">Back</OutlineLink>
-          <button type="button" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-bold text-[#fffff4]" onClick={() => fileRef.current?.click()}>Choose file</button>
-        </RecordActions>
-      </RecordCard>
+      </section>
     </div>
   );
 }

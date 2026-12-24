@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { SettingsFrame } from "@/components/portal/settings-nav";
 import { usePortal } from "@/components/portal/store";
 
 export default function PaymentSettingsPage() {
   const portal = usePortal();
+  const params = useSearchParams();
   const [payer, setPayer] = useState(portal.salaryPayer);
   const [source, setSource] = useState(portal.salarySource);
   const [finalAmounts, setFinalAmounts] = useState(portal.salaryFinal);
@@ -14,73 +16,122 @@ export default function PaymentSettingsPage() {
   const [conflict, setConflict] = useState(false);
   const settingUp = payer === "wageet" && (!portal.salaryEnabled || editing);
 
+  useEffect(() => {
+    if (params.get("enabled") === "1") {
+      portal.applyUiReview({ salaryPayer: "wageet", salaryEnabled: true, salarySource: "api", salaryFinal: false });
+      setPayer("wageet");
+      setEditing(false);
+      setConflict(false);
+      return;
+    }
+    if (params.get("setup") === "1" || params.get("conflict") === "1") {
+      portal.applyUiReview({ salaryPayer: "wageet", salaryEnabled: false, salarySource: "api" });
+      setPayer("wageet");
+      setEditing(true);
+      setConflict(params.get("conflict") === "1");
+      return;
+    }
+    if (params.get("payer") === "organisation") {
+      portal.applyUiReview({ salaryPayer: "organisation", salaryEnabled: false });
+      setPayer("organisation");
+      setEditing(false);
+      setConflict(false);
+    }
+  }, [params]);
+  const status = conflict ? "Needs attention" : portal.salaryEnabled && !editing ? "Enabled" : settingUp ? "Set up" : "Optional";
+
   return (
     <SettingsFrame
       description="Manage your payroll schedule and decide who pays employees on payday."
       aside={(
-        <aside className="rounded-2xl border border-[#e6ebe4] bg-[#f7f8f4] p-4 text-sm text-[#4e6358]">
-          <h2 className="font-semibold text-[#162e25]">Salary calculation</h2>
+        <aside className="rounded-[12px] border border-[#dce4dd] bg-[#f5f7f3] p-4 text-sm text-[#52665b]">
+          <span className="inline-flex size-8 items-center justify-center rounded-[10px] bg-[#ebf1fa]">
+            <img src="/icons/settings/date-aside.svg" alt="" className="size-4" />
+          </span>
+          <h2 className="mt-2 text-base font-semibold text-[#142e24]">Salary calculation</h2>
           <p className="mt-1">Your organisation calculates tax, pension and other deductions.</p>
-          <h2 className="mt-4 font-semibold text-[#162e25]">One payment per cycle</h2>
+          <div className="mt-3 h-px bg-[#dfe5dd]" />
+          <h2 className="mt-3 text-sm font-semibold text-[#142e24]">One payment per cycle</h2>
           <p className="mt-1">Wageet pays everyone in the approved run, including employees who made no early withdrawals.</p>
         </aside>
       )}
     >
-      <section className="rounded-2xl border border-[#e6ebe4] bg-[#f7f8f4] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold text-[#162e25]">Current payroll cycle</h2>
-          <Link href="/settings/payroll" className="text-sm font-medium text-[#1a6849]">View schedule</Link>
-        </div>
-        <div className="mt-3 rounded-xl bg-white p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-lg font-semibold text-[#162e25]">November 2026</p>
-            <span className="rounded-full bg-[#f4f5ef] px-2 py-1 text-xs text-[#526459]">Monthly</span>
+      <section className="rounded-[12px] border border-[#dce4dd] bg-white px-1.5 pt-3.5 pb-1.5">
+        <div className="flex h-[42px] items-center justify-between px-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex size-10 items-center justify-center rounded-[10px] bg-[#ebf1fa]">
+              <img src="/icons/settings/date-lg.svg" alt="" className="size-[22px]" />
+            </span>
+            <h2 className="text-xl font-semibold text-[#142e24]">Current payroll cycle</h2>
           </div>
-          <dl className="mt-3 space-y-2 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-[#4e6358]">Withdrawal cut-off</dt><dd className="font-medium">28 Nov · 23:59 WAT</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-[#4e6358]">Payday</dt><dd className="font-medium">30 Nov 2026</dd></div>
+          <Link href="/settings/payroll" className="inline-flex h-8 items-center rounded-lg border border-[#dfe5dd] px-4 text-sm font-medium text-[#162e25]">View schedule</Link>
+        </div>
+        <div className="mx-3.5 mt-1 h-px bg-[#e9ede8]" />
+        <div className="px-3.5 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-lg font-semibold text-[#162e25]">November 2026</p>
+            <span className="inline-flex h-[22px] items-center gap-1 rounded bg-[#eceeec] px-2 text-xs font-medium text-[#4e6358]"><span className="size-[5px] rounded-full bg-[#4e6358]" />Monthly</span>
+          </div>
+          <dl className="mt-2 space-y-2 text-sm">
+            <div className="flex justify-between gap-3"><dt className="text-[#4e6358]">Withdrawal cut-off</dt><dd className="font-medium text-[#162e25]">28 Nov · 23:59 WAT</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-[#4e6358]">Payday</dt><dd className="font-medium text-[#162e25]">30 Nov 2026</dd></div>
           </dl>
         </div>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-[#e6ebe4] bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold text-[#162e25]">Salary payments</h2>
-          <span className="rounded-full bg-[#f4f5ef] px-2 py-1 text-xs text-[#526459]">{conflict ? "Needs attention" : portal.salaryEnabled && !editing ? "Enabled" : settingUp ? "Set up" : "Optional"}</span>
+      <section className="mt-4 rounded-[12px] border border-[#dce4dd] bg-white px-1.5 pt-3.5 pb-1.5">
+        <div className="flex h-[42px] items-center justify-between px-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex size-9 items-center justify-center rounded-[10px] bg-[#fff0e7]">
+              <img src="/icons/settings/wallet.svg" alt="" className="size-[22px]" />
+            </span>
+            <h2 className="text-lg font-semibold text-[#142e24]">Salary payments</h2>
+          </div>
+          <span className={`inline-flex h-[22px] items-center gap-1 rounded px-2 text-xs font-medium ${status === "Enabled" ? "bg-[#e7f2e4] text-[#206a49]" : status === "Needs attention" ? "bg-[#fff4d9] text-[#80570c]" : status === "Set up" ? "bg-[#eaf2f9] text-[#245c85]" : "bg-[#eceeec] text-[#4e6358]"}`}>
+            <span className="size-[5px] rounded-full bg-current" />
+            {status}
+          </span>
         </div>
+        <div className="mx-4 mt-1 h-px bg-[#e9ede8]" />
 
         {portal.salaryEnabled && !editing ? (
-          <div className="mt-4 space-y-3 text-sm">
+          <div className="space-y-3 px-4 py-4 text-sm">
             <Row label="Salary payments by" value="Wageet" />
             <Row label="Source" value={portal.salarySource === "api" ? "Acme payroll API" : "Excel or CSV file"} />
             <Row label="Imported amount" value={portal.salaryFinal ? "Final amount to transfer" : "Net pay before Wageet withdrawals"} />
             <Row label="Sole payroll approver" value={portal.approver} />
-            <p className="rounded-lg bg-[#f4f6f3] px-3 py-2 text-[#4e6358]">Your organisation provides take-home pay. Wageet sends the approved balance to each employee.</p>
-            <div className="flex flex-wrap gap-2">
+            <p className="flex items-start gap-2 text-sm text-[#245c85]">
+              <img src="/icons/settings/info.svg" alt="" className="mt-0.5 size-4 shrink-0" />
+              Your organisation provides take-home pay. Wageet sends the approved balance to each employee.
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <button type="button" className="h-10 rounded-lg border border-[#dce4de] px-3 text-sm font-medium" onClick={() => { setPayer("wageet"); setEditing(true); }}>Edit payment settings</button>
-              <Link href="/payroll" className="inline-flex h-10 items-center rounded-lg bg-[#153a2b] px-3 text-sm font-medium text-white">View payroll run</Link>
+              <Link href="/payroll" className="inline-flex h-10 items-center rounded-lg bg-[#113829] px-3 text-sm font-medium text-white">View payroll run</Link>
             </div>
           </div>
         ) : (
-          <div className="mt-4">
+          <div className="px-4 py-4">
             <p className="text-sm font-medium text-[#162e25]">Who pays employees on payday?</p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 flex flex-wrap gap-8">
               <Choice selected={payer === "organisation"} title="My organisation" onClick={() => { setPayer("organisation"); setConflict(false); portal.setSalaryPayer("organisation"); }} />
               <Choice selected={payer === "wageet"} title="Wageet" onClick={() => { setPayer("wageet"); portal.startSalarySetup(); }} />
             </div>
             {payer === "organisation" ? (
-              <div className="mt-4 rounded-xl bg-[#f4f6f3] p-3">
-                <p className="text-sm text-[#4e6358]">Your organisation pays salaries. Send completed withdrawals to payroll first.</p>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm text-[#162e25]">Send withdrawal amounts to your payroll system.</p>
-                  <Link href="/integrations/payroll-deductions" className="inline-flex h-9 items-center rounded-lg border border-[#dce4de] bg-white px-3 text-sm font-medium">Set up delivery</Link>
+              <div className="mt-3">
+                <p className="flex items-start gap-2 text-sm text-[#245c85]">
+                  <img src="/icons/settings/info.svg" alt="" className="mt-0.5 size-4 shrink-0" />
+                  Your organisation pays salaries. Send completed withdrawals to payroll first.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#f3f5f0] px-3 py-2">
+                  <p className="text-sm text-[#4e6358]">Send withdrawal amounts to your payroll system.</p>
+                  <Link href="/integrations/payroll-deductions" className="inline-flex h-9 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm font-medium">Set up delivery</Link>
                 </div>
               </div>
             ) : (
               <div className="mt-4 space-y-4">
                 <div>
                   <p className="text-sm font-medium text-[#162e25]">Where will salary amounts come from?</p>
-                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <div className="mt-2 flex flex-wrap gap-8">
                     <Choice selected={source === "api"} title="Acme payroll API" onClick={() => setSource("api")} />
                     <Choice selected={source === "file"} title="Excel or CSV file" onClick={() => setSource("file")} />
                   </div>
@@ -92,9 +143,12 @@ export default function PaymentSettingsPage() {
                     <span className="mt-1 block text-[#4e6358]">{finalAmounts ? "Wageet pays the supplied amounts without deducting withdrawals again." : "Use pay after tax and pension. Wageet subtracts completed withdrawals once."}</span>
                   </span>
                 </label>
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f4f6f3] px-3 py-3 text-sm">
-                  <span>Sole payroll approver · {portal.approver} · {portal.approver === "Shai Hulud" ? "Workspace owner" : "Finance admin"}</span>
-                  <Link href="/roles" className="font-medium text-[#1a6849]">Change</Link>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#dce4dd] px-3 py-3 text-sm">
+                  <span>
+                    <span className="block text-[#4e6358]">Sole payroll approver</span>
+                    <span className="font-medium text-[#162e25]">{portal.approver} · {portal.approver === "Shai Hulud" ? "Workspace owner" : "Finance admin"}</span>
+                  </span>
+                  <Link href="/roles" className="inline-flex h-8 items-center rounded-lg border border-[#dfe5dd] px-3 text-sm font-medium">Change</Link>
                 </div>
                 {conflict ? (
                   <div className="rounded-xl bg-[#fff4e8] px-3 py-3 text-sm text-[#9a6700]">
@@ -102,14 +156,17 @@ export default function PaymentSettingsPage() {
                     <p className="mt-1">Turn them off there, then check the connection again.</p>
                   </div>
                 ) : (
-                  <p className="text-sm text-[#4e6358]">Turn off salary transfers in your other payroll system to avoid paying twice.</p>
+                  <p className="flex items-start gap-2 rounded-lg bg-[#eaf2f9] px-3 py-2 text-sm text-[#245c85]">
+                    <img src="/icons/settings/info.svg" alt="" className="mt-0.5 size-4 shrink-0" />
+                    Turn off salary transfers in your other payroll system to avoid paying twice.
+                  </p>
                 )}
                 <div className="flex flex-wrap justify-end gap-2">
                   <button type="button" className="h-10 rounded-lg border border-[#dce4de] px-3 text-sm" onClick={() => { setPayer("organisation"); setConflict(false); setEditing(false); }}>Cancel</button>
                   {conflict ? (
-                    <button type="button" className="h-10 rounded-lg bg-[#153a2b] px-3 text-sm font-medium text-white" onClick={() => { portal.saveSalarySetup({ source, finalAmounts }); setConflict(false); setEditing(false); }}>Check connection</button>
+                    <button type="button" className="h-10 rounded-lg bg-[#113829] px-3 text-sm font-medium text-white" onClick={() => { portal.saveSalarySetup({ source, finalAmounts }); setConflict(false); setEditing(false); }}>Check connection</button>
                   ) : (
-                    <button type="button" className="h-10 rounded-lg bg-[#153a2b] px-3 text-sm font-medium text-white" onClick={() => setConflict(true)}>Enable salary payments</button>
+                    <button type="button" className="h-10 rounded-lg bg-[#113829] px-3 text-sm font-medium text-white" onClick={() => setConflict(true)}>Enable salary payments</button>
                   )}
                 </div>
               </div>
@@ -123,8 +180,10 @@ export default function PaymentSettingsPage() {
 
 function Choice({ selected, title, onClick }: { selected: boolean; title: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={`flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm ${selected ? "border-[#216746] bg-[#f4faf6] font-medium text-[#162e25]" : "border-[#e4e4e7] text-[#4e6358]"}`}>
-      <span className={`size-3.5 shrink-0 rounded-full border ${selected ? "border-[#216746] bg-[#216746]" : "border-[#c5cdc8]"}`} />
+    <button type="button" onClick={onClick} className="inline-flex min-h-9 items-center gap-3 text-sm text-[#162e25]">
+      <span className={`inline-flex size-5 items-center justify-center rounded-full border-[1.5px] ${selected ? "border-[#216746]" : "border-[#99aca1]"}`}>
+        {selected ? <span className="size-2.5 rounded-full bg-[#216746]" /> : null}
+      </span>
       {title}
     </button>
   );

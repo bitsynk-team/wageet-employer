@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePortal } from "@/components/portal/store";
@@ -38,21 +37,20 @@ export default function EditOrganisationPage() {
   }
 
   return (
-    <div className="px-4 py-5 sm:px-6">
-      <p className="text-sm text-[#71717a]">Settings</p>
-      <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.4px] text-[#162e25]">Edit organisation</h1>
-      <p className="mt-1 text-sm text-[#4e6358]">Update the company details your employees see in Wageet.</p>
-      <p className="mt-4 text-xs text-[#fa4d01]">Fields marked * are required.</p>
-      <section className="mt-4 max-w-3xl rounded-2xl border border-[#e4e4e7] p-4 sm:p-5">
-        <p className="text-sm font-medium text-[#162e25]">Company logo</p>
+    <div className="px-4 py-6 sm:px-7">
+      <h1 className="text-[29px] font-semibold tracking-[-0.4px] text-[#142e24]">Edit organisation</h1>
+      <p className="mt-1 text-[15px] text-[#52665b]">Update the company details your employees see in Wageet.</p>
+      <section className="mt-5 max-w-3xl rounded-[12px] border border-[#dce4dd] bg-[#f7f8f6] p-5">
+        <p className="text-xs text-[#fa4d01]">Fields marked * are required.</p>
+        <p className="mt-4 text-sm font-medium text-[#142e24]">Company logo</p>
         <div className="mt-3 flex gap-4">
-          <span className="inline-flex size-16 items-center justify-center rounded-xl border border-[#e4e4e7] text-lg text-[#526459]">{initials}</span>
+          <span className="inline-flex size-16 items-center justify-center rounded-xl border border-[#dce4dd] bg-white text-lg text-[#52655b]">{initials}</span>
           <div>
-            <p className="text-sm text-[#162e25]">Help employees recognize your organization in Wageet.</p>
-            <p className="mt-1 text-xs text-[#71717a]">PNG or JPG · Up to 5 MB · Square image recommended</p>
+            <p className="text-sm text-[#142e24]">Help employees recognize your organization in Wageet.</p>
+            <p className="mt-1 text-xs text-[#52665b]">PNG or JPG · Up to 5 MB · Square image recommended</p>
             <input ref={fileRef} type="file" accept="image/png,image/jpeg" className="sr-only" onChange={(event) => onFile(event.target.files?.[0])} />
             <div className="mt-2 flex gap-2">
-              <button type="button" className="h-9 rounded-lg border border-[#e4e4e7] px-3 text-sm" onClick={() => fileRef.current?.click()}>{logoName ? "Replace logo" : "Upload logo"}</button>
+              <button type="button" className="h-9 rounded-lg border border-[#dfe5dd] bg-white px-3 text-sm" onClick={() => fileRef.current?.click()}>{logoName ? "Replace logo" : "Upload logo"}</button>
               {logoName ? <button type="button" className="h-9 px-3 text-sm text-[#b42318]" onClick={() => setLogoName("")}>Remove</button> : null}
             </div>
             {logoName ? <p className="mt-1 text-xs text-[#17803d]">{logoName}</p> : null}
@@ -62,14 +60,13 @@ export default function EditOrganisationPage() {
           <Field label="Legal organization name *" value={legal} onChange={setLegal} />
           <Field label="Display name *" value={display} onChange={setDisplay} />
           <Field label="Registered country" value={country} onChange={setCountry} />
-          <Field label="Workspace time zone" value={org.timezone ?? "Africa/Lagos · WAT"} readOnly />
-          <Field label="Employee contact email *" value={email} onChange={setEmail} />
+          <Field label="Workspace time zone" value="Africa/Lagos · WAT" readOnly />
+          <div className="sm:col-span-2">
+            <Field label="Employee contact email *" value={email} onChange={setEmail} />
+          </div>
         </div>
         {error ? <p className="mt-3 text-sm text-[#b42318]">{error}</p> : null}
-        <div className="mt-5 flex justify-end gap-2">
-          <Link href="/settings/organisation" className="inline-flex h-10 items-center rounded-lg border border-[#e4e4e7] px-4 text-sm">Back to settings</Link>
-          <button type="button" onClick={save} className="h-10 rounded-lg bg-[#153a2b] px-4 text-sm font-medium text-white">Save changes</button>
-        </div>
+        <button type="button" onClick={save} className="mt-5 h-11 w-full rounded-lg bg-[#113829] text-sm font-medium text-white">Save changes</button>
       </section>
     </div>
   );
@@ -78,8 +75,8 @@ export default function EditOrganisationPage() {
 function Field({ label, value, onChange, readOnly }: { label: string; value: string; onChange?: (value: string) => void; readOnly?: boolean }) {
   return (
     <label className="block text-sm">
-      <span className="font-medium text-[#162e25]">{label}</span>
-      <input value={value} readOnly={readOnly} onChange={(event) => onChange?.(event.target.value)} className="mt-1.5 h-11 w-full rounded-lg border border-[#dce4de] px-3" />
+      <span className="font-medium text-[#142e24]">{label}</span>
+      <input value={value} readOnly={readOnly} onChange={(event) => onChange?.(event.target.value)} className={`mt-1.5 h-11 w-full rounded-lg border border-[#dce4dd] px-3 ${readOnly ? "bg-[#f4f6f3]" : "bg-white"}`} />
     </label>
   );
 }

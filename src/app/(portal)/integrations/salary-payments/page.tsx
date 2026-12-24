@@ -19,7 +19,7 @@ export default function SalaryPaymentSetupPage() {
           </div>
           <h2 className="mt-3 text-[18px] font-medium text-[#09090b]">Payroll API</h2>
           <p className="mt-1 text-sm text-[#646a6b]">Import approved net pay from Acme payroll. Payroll IDs match each amount to an employee.</p>
-          <button type="button" className="mt-4 flex h-10 w-full items-center justify-center rounded-lg border border-[#dfe5df] bg-white text-sm font-medium text-[#162e25]" onClick={() => portal.saveSalarySetup({ source: "api" })}>Use payroll API</button>
+          <button type="button" className="mt-4 flex h-9 w-full items-center justify-center rounded-lg border border-[#dfe5df] bg-white text-sm font-medium text-[#162e25]" onClick={() => portal.saveSalarySetup({ source: "api" })}>Use payroll API</button>
         </article>
         <article className="rounded-[12px] border border-[#e3e7e5] bg-white p-4">
           <div className="flex items-start justify-between gap-2">
@@ -30,7 +30,7 @@ export default function SalaryPaymentSetupPage() {
           </div>
           <h2 className="mt-3 text-[18px] font-medium text-[#09090b]">Excel or CSV</h2>
           <p className="mt-1 text-sm text-[#646a6b]">Upload approved net pay at payroll close. Use one row for each employee and include their payroll ID.</p>
-          <button type="button" className="mt-4 flex h-10 w-full items-center justify-center rounded-lg border border-[#dfe5df] bg-white text-sm font-medium text-[#162e25]" onClick={() => portal.saveSalarySetup({ source: "file" })}>Use a spreadsheet</button>
+          <button type="button" className="mt-4 flex h-9 w-full items-center justify-center rounded-lg border border-[#dfe5df] bg-white text-sm font-medium text-[#162e25]" onClick={() => portal.saveSalarySetup({ source: "file" })}>Use a spreadsheet</button>
         </article>
       </div>
       <section className="mt-4 rounded-[10px] border border-[#e3e7e5] bg-white p-5">
@@ -62,8 +62,8 @@ export default function SalaryPaymentSetupPage() {
 
 function StatusChip({ label, tone }: { label: string; tone: "green" | "muted" }) {
   return (
-    <span className={`inline-flex h-[22px] items-center gap-1.5 rounded px-2 text-[11px] font-medium ${tone === "green" ? "bg-[#e1f4ef] text-[#1a6849]" : "bg-[#eceeec] text-[#4e6358]"}`}>
-      <span className={`size-[5px] rounded-full ${tone === "green" ? "bg-[#1a6849]" : "bg-[#4e6358]"}`} />
+    <span className={`inline-flex h-[22px] items-center gap-[5px] rounded px-[7px] text-[12px] font-medium ${tone === "green" ? "bg-[#e1f4ef] text-[#236355]" : "bg-[#f6f7f7] text-[#646a6b]"}`}>
+      <span className={`size-[5px] rounded-[3px] ${tone === "green" ? "bg-[#236355]" : "bg-[#646a6b]"}`} />
       {label}
     </span>
   );

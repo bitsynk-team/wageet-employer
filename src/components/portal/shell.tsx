@@ -132,9 +132,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [noticesOpen, setNoticesOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
   const title = titleFor(pathname);
-  const quietHeader = pathname === "/dashboard" || pathname.startsWith("/dashboard/notifications") || pathname.startsWith("/dashboard/payroll-close") || pathname.startsWith("/payroll") || pathname.startsWith("/transactions/salaries") || pathname.startsWith("/integrations/payroll-deductions") || pathname.startsWith("/integrations/salary-payments");
-  const crumb = crumbFor(pathname, portal);
-  const closeBadge = pathname.startsWith("/dashboard/payroll-close") ? closeBadgeFor(portal, search) : pathname.startsWith("/transactions/salaries") ? salaryBadgeFor(portal) : null;
+  const quietHeader = pathname === "/dashboard" || pathname.startsWith("/dashboard/notifications") || pathname.startsWith("/dashboard/payroll-close") || pathname.startsWith("/payroll") || pathname.startsWith("/transactions") || pathname.startsWith("/integrations") || pathname.startsWith("/settings");
+  const crumb = crumbFor(pathname, portal, search);
+  const closeBadge = pathname.startsWith("/dashboard/payroll-close") ? closeBadgeFor(portal, search) : pathname.startsWith("/transactions/salaries") ? salaryBadgeFor(portal, search) : null;
   const unread = portal.notices.filter((item) => !item.read).length;
 
   const sidebar = (
@@ -284,7 +284,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <Icon name="sidebar" className="size-5" />
               </button>
               {crumb ? (
-                <PagePath backHref={crumb.backHref} parent={crumb.parent} current={crumb.current} middle={crumb.middle} />
+                <PagePath backHref={crumb.backHref} parent={crumb.parent} current={crumb.current} middle={crumb.middle} parentHref={crumb.parentHref} />
               ) : (
                 <p className="truncate text-base font-medium tracking-[-0.4px] text-[#09090b]">{title}</p>
               )}
@@ -397,7 +397,7 @@ function sectionFor(pathname: string) {
   return null;
 }
 
-function PagePath({ backHref, parent, current, middle }: { backHref: string; parent: string; current: string; middle?: { href: string; label: string } }) {
+function PagePath({ backHref, parent, current, middle, parentHref }: { backHref: string; parent: string; current: string; middle?: { href: string; label: string }; parentHref?: string }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
       <Link href={backHref} className="inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-[7px] border border-[#dfe5df] bg-white px-2.5 text-sm font-medium text-[#162e25]">
@@ -405,7 +405,7 @@ function PagePath({ backHref, parent, current, middle }: { backHref: string; par
         Back
       </Link>
       <span className="hidden h-5 w-px bg-[#dfe5df] sm:block" />
-      <Link href={backHref} className="hidden truncate text-sm text-[#4e6358] sm:inline">{parent}</Link>
+      <Link href={parentHref ?? backHref} className="hidden truncate text-sm text-[#4e6358] sm:inline">{parent}</Link>
       {middle ? (
         <>
           <span className="hidden text-sm text-[#4e6358] sm:inline">/</span>
@@ -441,24 +441,113 @@ function CloseBadge({ label, tone }: { label: string; tone: "green" | "blue" | "
   );
 }
 
-function crumbFor(pathname: string, portal: ReturnType<typeof usePortal>) {
+function crumbFor(pathname: string, portal: ReturnType<typeof usePortal>, search: string) {
   if (pathname.startsWith("/dashboard/payroll-close")) {
     const scheduled = portal.salaryPayer === "wageet" && portal.salaryEnabled && portal.payrollPhase === "scheduled";
     return { backHref: "/payroll", parent: "Payroll runs", current: scheduled ? "Scheduled salaries" : "Payroll close" };
   }
   if (pathname.startsWith("/payroll")) return { backHref: "/dashboard", parent: "Dashboard", current: "Payroll runs" };
   if (pathname.startsWith("/transactions/salaries")) {
-    const tracking = ["processing", "partial", "failed", "retry-pending", "paid"].includes(portal.payrollPhase) && portal.salaryPayer === "wageet" && portal.salaryEnabled;
+    const tracking = salaryTrackingView(portal, search);
     if (tracking) return { backHref: "/transactions", parent: "Transactions", current: "November 2026 salary", middle: { href: "/transactions/salaries", label: "Salary payments" } };
     return { backHref: "/transactions", parent: "Transactions", current: "Salary payments" };
   }
   if (pathname.startsWith("/integrations/payroll-deductions")) return { backHref: "/integrations", parent: "Integrations", current: "Payroll deductions" };
   if (pathname.startsWith("/integrations/salary-payments")) return { backHref: "/integrations", parent: "Integrations", current: "Salary payments" };
+  if (pathname.startsWith("/integrations/api/disconnect")) return { backHref: "/integrations/api", parent: "Integrations", parentHref: "/integrations", current: "Disconnect payroll API" };
+  if (pathname.startsWith("/integrations/api/configure")) return { backHref: "/integrations", parent: "Integrations", current: "Configure payroll API" };
+  if (pathname.startsWith("/integrations/api/webhook")) return { backHref: "/integrations/api/keys", parent: "Integrations", parentHref: "/integrations", current: "Configure webhook" };
+  if (pathname.startsWith("/integrations/api/keys")) return { backHref: "/integrations/api", parent: "Integrations", parentHref: "/integrations", current: "API keys & webhooks" };
+  if (pathname.startsWith("/integrations/api")) return { backHref: "/integrations", parent: "Integrations", current: "Payroll API" };
+  if (pathname.startsWith("/integrations/sftp/disconnect")) return { backHref: "/integrations/sftp", parent: "Integrations", parentHref: "/integrations", current: "Disconnect secure file transfer" };
+  if (pathname.startsWith("/integrations/sftp/configure")) return { backHref: "/integrations", parent: "Integrations", current: "Configure secure file transfer" };
+  if (pathname.startsWith("/integrations/sftp")) return { backHref: "/integrations", parent: "Integrations", current: "Secure file transfer" };
+  if (pathname.startsWith("/integrations/deliveries/") && pathname.endsWith("/retry")) return { backHref: "/integrations/deliveries", parent: "Integrations", parentHref: "/integrations", current: "Retry payroll delivery" };
+  if (pathname.startsWith("/integrations/deliveries/")) {
+    const id = pathname.slice("/integrations/deliveries/".length);
+    const delivery = portal.deliveries.find((item) => item.id === id);
+    const current = delivery?.kind === "recovered" ? "Delivery recovered" : delivery?.kind === "file" ? "Spreadsheet delivery" : delivery?.kind === "failed" ? "Failed payroll delivery" : "Payroll API delivery";
+    return { backHref: "/integrations/deliveries", parent: "Integrations", parentHref: "/integrations", current };
+  }
+  if (pathname.startsWith("/integrations/deliveries")) return { backHref: "/integrations", parent: "Integrations", current: "Delivery history" };
+  if (pathname.startsWith("/integrations/add")) return { backHref: "/integrations", parent: "Integrations", current: "Add integration" };
+  if (pathname.startsWith("/integrations")) return { backHref: "/dashboard", parent: "Dashboard", current: "Integrations" };
+  if (pathname.startsWith("/transactions/")) {
+    const id = pathname.slice("/transactions/".length);
+    const item = portal.transactions.find((row) => row.id === id);
+    if (item?.kind === "Top-up") return { backHref: "/dashboard", parent: "Dashboard", current: "Funding details", middle: { href: "/transactions?type=Top-up", label: "Funding history" } };
+    return { backHref: "/transactions", parent: "Transactions", current: item?.reference ?? "Withdrawal details", middle: { href: "/transactions", label: "Employee withdrawals" } };
+  }
+  if (pathname === "/transactions") {
+    const type = new URLSearchParams(search).get("type");
+    if (type === "Top-up" || type === "Funding") return { backHref: "/dashboard", parent: "Dashboard", current: "Funding history" };
+    return { backHref: "/dashboard", parent: "Transactions", current: "Employee withdrawals" };
+  }
+  if (pathname.startsWith("/settings/audit/")) return { backHref: "/settings/audit", parent: "Account settings", parentHref: "/settings", current: "Audit event", middle: { href: "/settings/audit", label: "Audit log" } };
+  if (pathname.startsWith("/settings/audit")) return { backHref: "/settings/organisation", parent: "Account settings", parentHref: "/settings", current: "Audit log" };
+  if (pathname.startsWith("/settings/organisation/edit")) return { backHref: "/settings/organisation", parent: "Account settings", parentHref: "/settings", current: "Edit organisation", middle: { href: "/settings/organisation", label: "Organisation" } };
+  if (pathname.startsWith("/settings/payroll/payments")) {
+    const setup = new URLSearchParams(search).get("setup") === "1" || new URLSearchParams(search).get("conflict") === "1" || (portal.salarySetupStarted && !portal.salaryEnabled);
+    return { backHref: "/settings/payroll", parent: "Account settings", parentHref: "/settings", current: setup ? "Salary setup" : "Payment settings", middle: { href: "/settings/payroll", label: "Payroll schedule" } };
+  }
+  if (pathname.startsWith("/settings/payroll/edit")) return { backHref: "/settings/payroll", parent: "Account settings", parentHref: "/settings", current: "Edit schedule", middle: { href: "/settings/payroll", label: "Payroll schedule" } };
+  if (pathname.startsWith("/settings/organisation")) return { backHref: "/settings", parent: "Account settings", parentHref: "/settings", current: "Organisation" };
+  if (pathname.startsWith("/settings/payroll")) return { backHref: "/settings", parent: "Account settings", parentHref: "/settings", current: "Payroll schedule" };
+  if (pathname.startsWith("/settings/notifications")) return { backHref: "/settings", parent: "Account settings", parentHref: "/settings", current: "Notifications" };
+  if (pathname.startsWith("/settings")) return { backHref: "/dashboard", parent: "Account settings", parentHref: "/settings", current: "Profile & security" };
+  if (pathname.startsWith("/employees/")) {
+    const id = pathname.slice("/employees/".length);
+    const person = portal.employees.find((item) => item.id === id);
+    const invited = new URLSearchParams(search).get("view") === "invitation" || person?.status === "Invited";
+    return {
+      backHref: invited ? "/employees?view=invited" : "/employees",
+      parent: "Employees",
+      parentHref: "/employees",
+      current: person?.name ?? "Employee details",
+      middle: { href: invited ? "/employees?view=invited" : "/employees", label: invited ? "Invited" : "All employees" },
+    };
+  }
+  if (pathname.startsWith("/employees")) {
+    const invited = new URLSearchParams(search).get("view") === "invited";
+    return { backHref: "/dashboard", parent: "Employees", parentHref: "/employees", current: invited ? "Invited" : "All employees" };
+  }
+  if (pathname.startsWith("/work-records")) {
+    const params = new URLSearchParams(search);
+    if (pathname.startsWith("/work-records/upload/review/correct")) return { backHref: "/work-records/upload/review", parent: "Work records", parentHref: "/work-records", current: "Correct row 3" };
+    if (pathname.startsWith("/work-records/upload/review") && params.get("period") === "past") return { backHref: "/work-records/upload/past", parent: "Work records", parentHref: "/work-records", current: "Review past-period spreadsheet" };
+    if (pathname.startsWith("/work-records/upload/review")) return { backHref: "/work-records/upload", parent: "Work records", parentHref: "/work-records", current: "Review spreadsheet" };
+    if (pathname.startsWith("/work-records/upload/submission")) return { backHref: "/work-records/all?view=submissions", parent: "Work records", parentHref: "/work-records", current: "Submission details" };
+    if (pathname.startsWith("/work-records/upload/past")) return { backHref: "/work-records/upload", parent: "Work records", parentHref: "/work-records", current: "Upload past-period records" };
+    if (pathname.startsWith("/work-records/upload")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Upload work records" };
+    if (pathname.startsWith("/work-records/sources")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Earnings sources" };
+    if (pathname.startsWith("/work-records/salary/assigned")) return { backHref: "/work-records/salary/setup", parent: "Work records", parentHref: "/work-records", current: "Employee already assigned" };
+    if (pathname.startsWith("/work-records/salary/setup")) return { backHref: "/work-records/salary", parent: "Work records", parentHref: "/work-records", current: "Set up salary accrual" };
+    if (pathname.startsWith("/work-records/salary")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Salary accrual" };
+    if (pathname.startsWith("/work-records/sync/reconnect")) return { backHref: "/work-records/sync/overdue", parent: "Work records", parentHref: "/work-records", current: "Reconnect payroll" };
+    if (pathname.startsWith("/work-records/sync/overdue")) return { backHref: "/work-records/sync/history", parent: "Work records", parentHref: "/work-records", current: "Payroll delivery overdue" };
+    if (pathname.startsWith("/work-records/sync/history")) return { backHref: "/work-records/sync", parent: "Work records", parentHref: "/work-records", current: "Delivery history" };
+    if (pathname.startsWith("/work-records/sync/connect")) return { backHref: "/work-records/sync", parent: "Work records", parentHref: "/work-records", current: "Connect payroll" };
+    if (pathname.startsWith("/work-records/sync")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Payroll sync" };
+    if (pathname.startsWith("/work-records/manual/setup")) return { backHref: "/work-records/manual", parent: "Work records", parentHref: "/work-records", current: "Set up manual uploads" };
+    if (pathname.startsWith("/work-records/manual")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Manual uploads" };
+    if (pathname.startsWith("/work-records/held")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Records needing attention" };
+    if (pathname.startsWith("/work-records/attention/leave")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Review unpaid leave" };
+    if (pathname.startsWith("/work-records/attention/match")) return { backHref: "/work-records/held", parent: "Work records", parentHref: "/work-records", current: "Match employee ID" };
+    if (pathname.startsWith("/work-records/attention/conflict")) return { backHref: "/work-records/held", parent: "Work records", parentHref: "/work-records", current: "Compare work records" };
+    if (pathname.startsWith("/work-records/confirmed")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Confirmed work records" };
+    if (pathname.startsWith("/work-records/all") || pathname === "/work-records" || pathname.startsWith("/work-records/")) return { backHref: pathname === "/work-records" ? "/dashboard" : "/work-records", parent: "Work records", parentHref: "/work-records", current: "All work records" };
+  }
   return null;
 }
 
-function salaryBadgeFor(portal: ReturnType<typeof usePortal>) {
-  if (!(portal.salaryPayer === "wageet" && portal.salaryEnabled)) return null;
+function salaryTrackingView(portal: ReturnType<typeof usePortal>, search: string) {
+  if (!(portal.salaryPayer === "wageet" && portal.salaryEnabled)) return false;
+  if (["processing", "partial", "failed", "retry-pending"].includes(portal.payrollPhase)) return true;
+  return portal.payrollPhase === "paid" && new URLSearchParams(search).get("view") === "tracking";
+}
+
+function salaryBadgeFor(portal: ReturnType<typeof usePortal>, search: string) {
+  if (!salaryTrackingView(portal, search)) return null;
   if (portal.payrollPhase === "paid") return { label: "Paid", tone: "green" as const };
   if (portal.payrollPhase === "processing") return { label: "Processing", tone: "blue" as const };
   if (portal.payrollPhase === "partial") return { label: "Partially paid", tone: "amber" as const };

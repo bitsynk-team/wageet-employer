@@ -60,7 +60,7 @@ export const employees: Employee[] = [
   { id: "ada", code: "EMP001", name: "Ada Okafor", email: "ada@acmefoods.com", role: "HR", department: "Operations", joined: "Mar 20, 2026", account: "Verified", status: "Active", bank: "Guaranty Trust Bank · •••• 4821", phone: "+234 801 111 1111", invitedBy: "Shai Hulud", delivery: "Pending" },
   { id: "tomi", code: "EMP002", name: "Tomi Adebayo", email: "tomi@acmefoods.com", role: "Member", department: "Production", joined: "Mar 20, 2026", account: "Missing", status: "Active", bank: "Not provided", phone: "+234 802 222 2222", invitedBy: "Shai Hulud", delivery: "Pending" },
   { id: "ngozi", code: "EMP003", name: "Ngozi Eze", email: "ngozi@acmefoods.com", role: "Accountant", department: "People operations", joined: "Mar 20, 2026", account: "Verified", status: "Active", bank: "Access Bank · •••• 6655", phone: "+234 803 333 3333", invitedBy: "Shai Hulud", delivery: "Pending" },
-  { id: "fatima", code: "EMP004", name: "Fatima Yusuf", email: "fatima@acmefoods.com", role: "Member", department: "Operations", joined: "Mar 20, 2026", account: "Verified", status: "Inactive", bank: "United Bank for Africa · •••• 5566", phone: "+234 804 444 4444", invitedBy: "Shai Hulud", delivery: "Delivery failed" },
+  { id: "fatima", code: "EMP004", name: "Fatima Yusuf", email: "fatima@acmefoods.com", role: "Member", department: "Operations", joined: "Mar 20, 2026", account: "Verified", status: "Inactive", bank: "Guaranty Trust Bank · •••• 6791", phone: "+234 804 444 4444", invitedBy: "Shai Hulud", delivery: "Delivery failed" },
   { id: "maya", code: "EMP005", name: "Maya Chen", email: "maya@example.com", role: "Member", department: "Operations", joined: "Mar 20, 2026", account: "Verified", status: "Active", bank: "Zenith Bank · •••• 6677", phone: "+234 805 555 5555", invitedBy: "Shai Hulud", delivery: "Pending" },
   { id: "liam", code: "EMP006", name: "Liam Patel", email: "liam@example.com", role: "Member", department: "Production", joined: "Mar 20, 2026", account: "Verified", status: "Inactive", bank: "Access Bank · •••• 7788", phone: "+234 806 666 6666", invitedBy: "Shai Hulud", delivery: "Pending" },
   { id: "sofia", code: "EMP007", name: "Sofia Rivera", email: "sofia@example.com", role: "Member", department: "People operations", joined: "Mar 20, 2026", account: "Verified", status: "Inactive", bank: "Guaranty Trust Bank · •••• 8899", phone: "+234 807 777 7777", invitedBy: "Shai Hulud", delivery: "Pending" },
@@ -211,15 +211,19 @@ export const notices: Notice[] = [
 ];
 
 export const records: WorkRecord[] = [
-  { id: "r1", employeeId: "ada", name: "Ada Okafor", code: "EMP001", date: "11 Nov 2026", iso: "2026-11-11", hours: "8.0", amount: 12000, status: "Confirmed", source: "Salary accrual" },
-  { id: "r2", employeeId: "tomi", name: "Tomi Adebayo", code: "EMP002", date: "11 Nov 2026", iso: "2026-11-11", hours: "6.0", amount: 9000, status: "Confirmed", source: "Payroll sync" },
-  { id: "r3", employeeId: "ada", name: "Ada Okafor", code: "EMP001", date: "10 Nov 2026", iso: "2026-11-10", hours: "7.0", amount: 10500, status: "Corrected", source: "Salary accrual" },
+  { id: "r3", employeeId: "ada", name: "Ada Okafor", code: "EMP001", date: "10 Nov 2026", iso: "2026-11-10", hours: "8.0", amount: 12000, status: "Confirmed", source: "Operations payroll.csv" },
   { id: "r4", employeeId: "tomi", name: "Tomi Adebayo", code: "EMP002", date: "10 Nov 2026", iso: "2026-11-10", hours: "7.5", amount: 11250, status: "Confirmed", source: "Operations payroll.csv" },
   { id: "r5", employeeId: "fatima", name: "Fatima Yusuf", code: "EMP005", date: "10 Nov 2026", iso: "2026-11-10", hours: "8.0", amount: 12000, status: "Confirmed", source: "Operations payroll.csv" },
-  { id: "r6", employeeId: "ngozi", name: "Ngozi Eze", code: "EMP004", date: "9 Nov 2026", iso: "2026-11-09", hours: "6.0", amount: 9000, status: "Corrected", source: "November correction" },
-  { id: "r7", employeeId: "fatima", name: "Fatima Yusuf", code: "EMP005", date: "30 Oct 2026", iso: "2026-10-30", hours: "2.0", amount: 3000, status: "Confirmed", source: "Operations payroll.csv" },
+  { id: "r6", employeeId: "ngozi", name: "Ngozi Eze", code: "EMP004", date: "9 Nov 2026", iso: "2026-11-09", hours: "6.0", amount: 9000, status: "Corrected", source: "Manual correction" },
   { id: "r8", employeeId: "ada", name: "Ada Okafor", code: "EMP001", date: "28 Oct 2026", iso: "2026-10-28", hours: "8.0", amount: 12000, status: "Confirmed", source: "Salary accrual" },
 ];
+
+export const addedRecord: WorkRecord = { id: "r1", employeeId: "ada", name: "Ada Okafor", code: "EMP001", date: "11 Nov 2026", iso: "2026-11-11", hours: "8.0", amount: 12000, status: "Confirmed", source: "Added record" };
+export const importedRecords: WorkRecord[] = [
+  { id: "r1", employeeId: "ada", name: "Ada Okafor", code: "EMP001", date: "11 Nov 2026", iso: "2026-11-11", hours: "8.0", amount: 12000, status: "Confirmed", source: "November work records.xlsx" },
+  { id: "r2", employeeId: "tomi", name: "Tomi Adebayo", code: "EMP002", date: "11 Nov 2026", iso: "2026-11-11", hours: "6.0", amount: 9000, status: "Confirmed", source: "November work records.xlsx" },
+];
+export const pastRecord: WorkRecord = { id: "r7", employeeId: "fatima", name: "Fatima Yusuf", code: "EMP005", date: "30 Oct 2026", iso: "2026-10-30", hours: "2.0", amount: 3000, status: "Confirmed", source: "October-backfill.xlsx" };
 
 export function naira(value: number) {
   return `₦${value.toLocaleString("en-NG")}`;

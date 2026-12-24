@@ -137,6 +137,7 @@ export function Modal({
   onClose,
   children,
   sheet = false,
+  closeButton = false,
 }: {
   open: boolean;
   title: string;
@@ -144,6 +145,7 @@ export function Modal({
   onClose: () => void;
   children: React.ReactNode;
   sheet?: boolean;
+  closeButton?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -158,18 +160,18 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
       <button type="button" className="absolute inset-0 bg-[#0f2a1f]/40" aria-label="Close dialog" onClick={onClose} />
-      <div role="dialog" aria-modal="true" aria-labelledby="dialog-title" className={cn("relative z-10 w-full rounded-2xl bg-white shadow-xl", sheet ? "max-w-[510px] border border-[#dfe5df] px-[25px] pt-[23px] pb-5" : "max-w-lg p-5")}>
-        {sheet ? (
-          <button type="button" aria-label="Close" onClick={onClose} className="absolute top-3 right-3 inline-flex size-10 items-center justify-center text-[#53675e]">
+      <div role="dialog" aria-modal="true" aria-labelledby="dialog-title" className={cn("relative z-10 w-full rounded-2xl bg-white shadow-xl", sheet ? "max-w-[510px] border border-[#dfe5df] px-[25px] pt-[23px] pb-5" : closeButton ? "max-w-[480px] border border-[#dfe5df] p-6" : "max-w-lg p-5")}>
+        {sheet || closeButton ? (
+          <button type="button" aria-label="Close" onClick={onClose} className={cn("absolute inline-flex items-center justify-center text-[#53675e]", sheet ? "top-3 right-3 size-10" : "top-4 right-4 size-8 rounded-md border border-[#dfe5dd]")}>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
             </svg>
           </button>
         ) : null}
-        <h2 id="dialog-title" className={sheet ? "pr-8 text-[23px] leading-8 font-semibold text-[#112c23]" : "text-lg font-semibold text-[#0f2a1f]"}>
+        <h2 id="dialog-title" className={sheet ? "pr-8 text-[23px] leading-8 font-semibold text-[#112c23]" : closeButton ? "pr-10 text-[22px] font-semibold text-[#142e24]" : "text-lg font-semibold text-[#0f2a1f]"}>
           {title}
         </h2>
-        {description ? <p className={sheet ? "mt-3 text-sm text-[#53675e]" : "mt-1 text-sm text-[#526459]"}>{description}</p> : null}
+        {description ? <p className={sheet ? "mt-3 text-sm text-[#53675e]" : closeButton ? "mt-2 text-sm text-[#52665b]" : "mt-1 text-sm text-[#526459]"}>{description}</p> : null}
         <div className="mt-4">{children}</div>
       </div>
     </div>
@@ -321,6 +323,142 @@ export function CycleSelect({
           })}
         </ul>
       ) : null}
+      </div>
+    </div>
+  );
+}
+
+const txTones: Record<string, string> = {
+  Successful: "bg-[#e0f3ec] text-[#155d46]",
+  Failed: "bg-[#fceaec] text-[#a32935]",
+  Pending: "bg-[#fff3db] text-[#81520d]",
+  Reversed: "bg-[#f2ecf9] text-[#61447c]",
+  Adjusted: "bg-[#e8f1f8] text-[#355a79]",
+};
+
+export function TxStatusBadge({ value }: { value: string }) {
+  return (
+    <span className={cn("inline-flex h-[25px] items-center gap-1.5 rounded-[5px] px-2 text-[12px] font-medium", txTones[value] ?? "bg-[#f4f5ef] text-[#526459]")}>
+      <span className="size-[5px] rounded-[3px] bg-current" />
+      {value}
+    </span>
+  );
+}
+
+export function LedgerSelect({
+  value,
+  options,
+  onChange,
+  widthClass = "w-[178px]",
+  ariaLabel,
+}: {
+  value: string;
+  options: string[];
+  onChange: (value: string) => void;
+  widthClass?: string;
+  ariaLabel: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const listId = useId();
+
+  useEffect(() => {
+    const onPointer = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("mousedown", onPointer);
+    return () => window.removeEventListener("mousedown", onPointer);
+  }, []);
+
+  return (
+    <div ref={ref} className={cn("relative", widthClass)}>
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-haspopup="listbox"
+        onClick={() => setOpen((current) => !current)}
+        className={cn(
+          "inline-flex h-9 w-full items-center justify-between gap-2 rounded-[7px] border bg-white px-3 text-sm text-[#112c23]",
+          open ? "border-[#1a6849]" : "border-[#dfe5dd]",
+        )}
+      >
+        <span className="min-w-0 truncate">{value}</span>
+        <img src="/icons/tx/chev.svg" alt="" className={cn("size-3", open && "rotate-180")} />
+      </button>
+      {open ? (
+        <ul id={listId} role="listbox" className="absolute left-0 z-20 mt-1 w-full min-w-[148px] rounded-lg border border-[#dfe5dd] bg-white p-1 shadow-[0px_8px_24px_rgba(20,32,31,0.12)]">
+          {options.map((option) => {
+            const selected = option === value;
+            return (
+              <li key={option}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={cn(
+                    "flex h-[38px] w-full items-center rounded-[5px] px-3 text-left text-sm",
+                    selected ? "bg-[#e6f2e5] text-[#1a6849]" : "text-[#162e25] hover:bg-[#f4f6f3]",
+                  )}
+                  onClick={() => {
+                    onChange(option);
+                    setOpen(false);
+                  }}
+                >
+                  {option}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+export function TxDialog({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  footer,
+}: {
+  open: boolean;
+  title: string;
+  description?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <button type="button" className="absolute inset-0 bg-[#122019]/50" aria-label="Close dialog" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-labelledby="tx-dialog-title" className="relative z-10 w-full max-w-[544px] rounded-[14px] border border-[#dfe5dd] bg-white shadow-[0px_5px_16px_rgba(10,31,20,0.15)]">
+        <div className="flex items-start justify-between gap-3 px-6 pt-5">
+          <div>
+            <h2 id="tx-dialog-title" className="text-[22px] font-semibold text-[#112c23]">{title}</h2>
+            {description ? <p className="mt-1 text-sm text-[#53675e]">{description}</p> : null}
+          </div>
+          <button type="button" aria-label="Close" onClick={onClose} className="inline-flex size-9 shrink-0 items-center justify-center rounded-[7px] border border-[#dfe5dd] text-[#53675e]">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div className="px-6 pt-4">{children}</div>
+        {footer ? <div className="mt-4 flex justify-end gap-2 border-t border-[#dfe5dd] px-6 py-4">{footer}</div> : <div className="h-5" />}
       </div>
     </div>
   );
