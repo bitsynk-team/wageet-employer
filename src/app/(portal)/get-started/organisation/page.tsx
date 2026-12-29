@@ -1,23 +1,42 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { RequiredNote, SetupActions, SetupCard, SetupPage, fieldClass, labelClass } from "@/components/portal/setup-ui";
 import { usePortal } from "@/components/portal/store";
 
 export default function OrganisationSetupPage() {
+  return (
+    <Suspense>
+      <OrganisationScreen />
+    </Suspense>
+  );
+}
+
+function OrganisationScreen() {
+  const params = useSearchParams();
+  return <OrganisationForm key={params.toString()} />;
+}
+
+function OrganisationForm() {
   const portal = usePortal();
   const router = useRouter();
+  const params = useSearchParams();
+  const demoError = params.get("error") === "1";
+  const demoLogo = params.get("logo") === "error";
   const saved = portal.orgSaved ? portal.organisation : null;
-  const [legal, setLegal] = useState(saved?.name ?? "");
-  const [display, setDisplay] = useState(saved?.contactName ?? "");
-  const [country, setCountry] = useState(saved && portal.orgSaved ? saved.location : "");
-  const [email, setEmail] = useState(saved?.contactEmail ?? "");
+  const [legal, setLegal] = useState(demoError ? "" : saved?.name ?? "");
+  const [display, setDisplay] = useState(demoError ? "" : saved?.contactName ?? "");
+  const [country, setCountry] = useState(demoError ? "Nigeria" : saved && portal.orgSaved ? saved.location : "");
+  const [email, setEmail] = useState(demoError ? "hr@acmefoods.com" : saved?.contactEmail ?? "");
   const [logoName, setLogoName] = useState("");
-  const [logoError, setLogoError] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [logoError, setLogoError] = useState(demoLogo ? "We couldn’t upload this file. Choose a PNG or JPG smaller than 5 MB and try again." : "");
+  const [errors, setErrors] = useState<Record<string, string>>(
+    demoError ? { legal: "Enter your legal company name.", display: "Enter your display name." } : {},
+  );
   const fileRef = useRef<HTMLInputElement>(null);
   const initials = (display || legal || "AF").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  const showBack = demoError;
 
   function onFile(file: File | undefined) {
     if (!file) return;
@@ -56,7 +75,9 @@ export default function OrganisationSetupPage() {
         <div className="mt-6 border-b border-[#dce4de] pb-6">
           <p className="text-sm font-medium text-[#0f2a1f]">Company logo</p>
           <div className="mt-3 flex gap-6">
-            <span className="inline-flex size-[84px] shrink-0 items-center justify-center rounded-xl border border-[#dce4de] text-[28px] text-[#526459]">{logoName ? initials : "AF"}</span>
+            <span className="inline-flex size-[84px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#dce4de] text-[28px] text-[#526459]">
+              {logoError ? <img src="/icons/avatar.png" alt="" className="size-full object-cover" /> : logoName ? initials : "AF"}
+            </span>
             <div>
               <p className="text-sm text-[#0f2a1f]">Help employees recognize your organization in Wageet.</p>
               <p className="mt-1 text-xs text-[#526459]">PNG or JPG · Up to 5 MB · Square image recommended</p>
@@ -89,7 +110,7 @@ export default function OrganisationSetupPage() {
           </Label>
         </div>
         <div className="mt-6">
-          <SetupActions backHref="/get-started" primary="Save details" onPrimary={save} stretch />
+          <SetupActions backHref="/get-started" primary="Save details" onPrimary={save} stretch={showBack} hideBack={!showBack} />
         </div>
       </SetupCard>
     </SetupPage>

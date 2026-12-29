@@ -39,6 +39,7 @@ export function SetupActions({
   onBack,
   stretch = false,
   titleCase = false,
+  hideBack = false,
 }: {
   backHref: string;
   backLabel?: string;
@@ -47,14 +48,15 @@ export function SetupActions({
   onBack?: () => void;
   stretch?: boolean;
   titleCase?: boolean;
+  hideBack?: boolean;
 }) {
   const backWidth = stretch ? "min-w-0 flex-1" : "w-full sm:w-[180px]";
-  const primaryWidth = stretch ? "min-w-0 flex-1" : "w-full whitespace-nowrap sm:w-max sm:min-w-[180px]";
+  const primaryWidth = hideBack ? "w-full" : stretch ? "min-w-0 flex-1" : "w-full whitespace-nowrap sm:w-max sm:min-w-[180px]";
   const type = titleCase ? "font-medium capitalize" : "font-bold";
   const backClass = cn("inline-flex h-11 items-center justify-center rounded-lg border border-[#dce4de] bg-[#f8f8f8] px-5 text-xs text-[#0f2a1f]", type, backWidth);
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-      {onBack ? (
+      {hideBack ? null : onBack ? (
         <button type="button" className={backClass} onClick={onBack}>{backLabel}</button>
       ) : (
         <Link href={backHref} className={backClass}>{backLabel}</Link>

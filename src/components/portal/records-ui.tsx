@@ -11,16 +11,16 @@ export function RecordIcon({ name, className = "size-4 shrink-0" }: { name: stri
 export function RecordHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div>
-      <h1 className="text-[18px] font-medium text-[#162e25]">{title}</h1>
-      {subtitle ? <p className="mt-1 text-sm text-[#526459]">{subtitle}</p> : null}
+      <h1 className="text-[18px] font-medium text-[#09090b]">{title}</h1>
+      {subtitle ? <p className="mt-1 text-sm text-[#646a6b]">{subtitle}</p> : null}
     </div>
   );
 }
 
 export function RecordCard({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-4 max-w-3xl rounded-2xl border border-[#e6e8e3] bg-white p-5">
-      {title ? <h2 className="text-base font-semibold text-[#0f2a1f]">{title}</h2> : null}
+    <section className="mt-4 max-w-3xl rounded-[10px] border border-[#e3e7e5] bg-white p-5">
+      {title ? <h2 className="text-base font-medium text-[#09090b]">{title}</h2> : null}
       {children}
     </section>
   );
@@ -28,23 +28,23 @@ export function RecordCard({ title, children }: { title?: string; children: Reac
 
 export function RecordLine({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-6 border-b border-[#f0f2f0] py-3 text-sm last:border-0">
-      <dt className="text-[#526459]">{label}</dt>
-      <dd className="text-right font-medium text-[#0f2a1f]">{value}</dd>
+    <div className="flex items-start justify-between gap-6 border-b border-[#eef1ee] py-3 text-sm last:border-0">
+      <dt className="text-[#646a6b]">{label}</dt>
+      <dd className="text-right font-medium text-[#09090b]">{value}</dd>
     </div>
   );
 }
 
 export function RecordNote({ tone = "amber", children }: { tone?: "amber" | "blue" | "red" | "green"; children: React.ReactNode }) {
   const styles = {
-    amber: "bg-[#fff6e8] text-[#9a6700]",
-    blue: "bg-[#eef4ff] text-[#2e5aac]",
+    amber: "bg-[#fff4e5] text-[#855211]",
+    blue: "bg-[#eef3f8] text-[#315c87]",
     red: "bg-[#fdebe8] text-[#b42318]",
-    green: "bg-[#e7f6ee] text-[#1a6849]",
+    green: "bg-[#e1f4ef] text-[#236355]",
   } as const;
-  const icon = tone === "blue" ? "info-blue" : tone === "green" ? "check" : "info";
+  const icon = tone === "blue" ? "info-blue" : tone === "green" ? "check" : tone === "red" ? "error" : "info";
   return (
-    <p className={cn("mt-4 flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm", styles[tone])}>
+    <p className={cn("mt-4 flex items-start gap-2 rounded-[7px] px-3 py-2.5 text-sm", styles[tone])}>
       <RecordIcon name={icon} className="mt-0.5 size-4 shrink-0" />
       <span>{children}</span>
     </p>
@@ -53,13 +53,13 @@ export function RecordNote({ tone = "amber", children }: { tone?: "amber" | "blu
 
 export function RecordBanner({ tone = "amber", children }: { tone?: "amber" | "red" | "green"; children: React.ReactNode }) {
   const styles = {
-    amber: "border-[#f3e0b8] bg-[#fff6e8] text-[#9a6700]",
-    red: "border-[#f3c7c2] bg-[#fdebe8] text-[#b42318]",
-    green: "border-[#cfe6d6] bg-[#e7f6ee] text-[#1a6849]",
+    amber: "bg-[#fff4e5] text-[#855211]",
+    red: "bg-[#fdebe8] text-[#b42318]",
+    green: "bg-[#e1f4ef] text-[#236355]",
   } as const;
   return (
-    <p className={cn("mt-4 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-sm", styles[tone])}>
-      <RecordIcon name={tone === "green" ? "check" : "info"} className="mt-0.5 size-4 shrink-0" />
+    <p className={cn("mt-4 flex items-start gap-2 rounded-[7px] px-3 py-2.5 text-sm", styles[tone])}>
+      <RecordIcon name={tone === "green" ? "check" : tone === "red" ? "error" : "info"} className="mt-0.5 size-4 shrink-0" />
       <span>{children}</span>
     </p>
   );
@@ -70,11 +70,11 @@ export function RecordActions({ children }: { children: React.ReactNode }) {
 }
 
 export function OutlineLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm text-[#0f2a1f]">{children}</Link>;
+  return <Link href={href} className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm font-medium text-[#09090b]">{children}</Link>;
 }
 
 export function DarkButton({ children, onClick, type = "button" }: { children: React.ReactNode; onClick?: () => void; type?: "button" | "submit" }) {
-  return <button type={type} onClick={onClick} className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-bold text-[#fffff4]">{children}</button>;
+  return <button type={type} onClick={onClick} className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white">{children}</button>;
 }
 
 export function RecordChip({ value }: { value: string }) {
@@ -92,8 +92,8 @@ export function RecordChip({ value }: { value: string }) {
     Excluded: "bg-[#f4f5ef] text-[#526459]",
   };
   return (
-    <span className={cn("inline-flex h-[22px] items-center gap-1.5 rounded px-2 text-[12px] font-medium", tones[value] ?? "bg-[#f4f5ef] text-[#526459]")}>
-      <span className="size-1.5 rounded-full bg-current" />
+    <span className={cn("inline-flex h-[22px] items-center gap-1.5 rounded-[4px] px-2 text-[12px] font-medium", tones[value] ?? "bg-[#f4f5ef] text-[#526459]")}>
+      <span className="size-[5px] rounded-[3px] bg-current" />
       {value}
     </span>
   );
@@ -138,8 +138,8 @@ export function RecordSelect({
         aria-haspopup="listbox"
         onClick={() => setOpen((current) => !current)}
         className={cn(
-          "inline-flex h-9 w-full items-center gap-2 rounded-[7px] border bg-white px-3 text-sm font-medium text-[#112c23]",
-          open ? "border-[#1a6849]" : "border-[#dfe5dd]",
+          "inline-flex h-9 w-full items-center gap-2 rounded-[7px] border bg-white px-3 text-sm font-medium text-[#09090b]",
+          open ? "border-[#1a6849]" : "border-[#e3e7e5]",
         )}
       >
         {icon ? <RecordIcon name={icon} /> : null}
@@ -147,7 +147,7 @@ export function RecordSelect({
         <RecordIcon name="down" className={cn("size-4 shrink-0", open && "rotate-180")} />
       </button>
       {open ? (
-        <ul id={listId} role="listbox" className="absolute left-0 z-20 mt-1 min-w-full rounded-lg border border-[#dfe5dd] bg-white p-1 shadow-[0px_8px_24px_rgba(20,32,31,0.12)]">
+        <ul id={listId} role="listbox" className="absolute left-0 z-20 mt-1 min-w-full rounded-lg border border-[#e3e7e5] bg-white p-1 shadow-[0px_8px_24px_rgba(20,32,31,0.12)]">
           {options.map((option) => {
             const selected = option === value;
             return (
@@ -158,7 +158,7 @@ export function RecordSelect({
                   aria-selected={selected}
                   className={cn(
                     "flex h-[38px] w-full items-center rounded-[5px] px-3 text-left text-sm",
-                    selected ? "bg-[#e6f2e5] text-[#1a6849]" : "text-[#162e25] hover:bg-[#f4f6f3]",
+                    selected ? "bg-[#e6f2e5] text-[#1a6849]" : "text-[#09090b] hover:bg-[#f4f6f3]",
                   )}
                   onClick={() => {
                     onChange(option);
@@ -194,13 +194,13 @@ export function RecordDialog({ title, subtitle, onClose, wide, children }: { tit
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
       <button type="button" className="absolute inset-0 bg-[#0f2a1f]/40" aria-label="Close dialog" onClick={onClose} />
-      <div role="dialog" aria-modal="true" className={cn("relative z-10 max-h-[90vh] w-full overflow-auto rounded-2xl bg-white p-5 shadow-xl", wide ? "max-w-[570px]" : "max-w-[520px]")}>
+      <div role="dialog" aria-modal="true" className={cn("relative z-10 max-h-[90vh] w-full overflow-auto rounded-[12px] bg-white p-5 shadow-xl", wide ? "max-w-[570px]" : "max-w-[520px]")}>
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-[#0f2a1f]">{title}</h2>
-            {subtitle ? <p className="mt-1 text-sm text-[#526459]">{subtitle}</p> : null}
+            <h2 className="text-lg font-semibold text-[#09090b]">{title}</h2>
+            {subtitle ? <p className="mt-1 text-sm text-[#646a6b]">{subtitle}</p> : null}
           </div>
-          <button type="button" aria-label="Close" className="inline-flex size-8 items-center justify-center rounded-lg text-[#526459]" onClick={onClose}>×</button>
+          <button type="button" aria-label="Close" className="inline-flex size-9 items-center justify-center rounded-[8px] border border-[#e3e7e5] text-[#646a6b]" onClick={onClose}>×</button>
         </div>
         <div className="mt-3">{children}</div>
       </div>

@@ -7,7 +7,7 @@ import { usePortal } from "@/components/portal/store";
 
 export default function SalarySetupPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading salary setup…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading salary setup…</p>}>
       <SalarySetup />
     </Suspense>
   );
@@ -32,11 +32,11 @@ function SalarySetup() {
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Pay cycle</span>
-            <input readOnly value="Monthly · 1–30 November" className="h-9 w-full rounded-[7px] border border-[#dfe5dd] bg-white px-3" />
+            <input readOnly value="Monthly · 1–30 November" className="h-9 w-full rounded-[7px] border border-[#e3e7e5] bg-white px-3" />
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Monthly salary (NGN)</span>
-            <input className="h-9 w-full rounded-[7px] border border-[#dfe5dd] px-3" value={salary} onChange={(event) => { const digits = event.target.value.replace(/\D/g, ""); setSalary(digits ? Number(digits).toLocaleString("en-NG") : ""); }} />
+            <input className="h-9 w-full rounded-[7px] border border-[#e3e7e5] px-3" value={salary} onChange={(event) => { const digits = event.target.value.replace(/\D/g, ""); setSalary(digits ? Number(digits).toLocaleString("en-NG") : ""); }} />
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Accrual basis</span>
@@ -44,11 +44,11 @@ function SalarySetup() {
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Effective from</span>
-            <input readOnly value="1 Nov 2026" className="h-9 w-full rounded-[7px] border border-[#dfe5dd] bg-white px-3" />
+            <input readOnly value="1 Nov 2026" className="h-9 w-full rounded-[7px] border border-[#e3e7e5] bg-white px-3" />
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Calculation time</span>
-            <input readOnly value="00:05 WAT · previous completed day" className="h-9 w-full rounded-[7px] border border-[#dfe5dd] bg-white px-3" />
+            <input readOnly value="00:05 WAT · previous completed day" className="h-9 w-full rounded-[7px] border border-[#e3e7e5] bg-white px-3" />
           </label>
         </div>
         <RecordNote tone="blue">{basis === "Scheduled weekdays" ? "₦300,000 across 21 scheduled weekdays earns about ₦14,285.71 per completed weekday. Employees’ withdrawal limits still apply." : "For this example, ₦300,000 over 30 calendar days earns ₦10,000 per completed day. Employees’ withdrawal limits still apply."}</RecordNote>

@@ -145,14 +145,44 @@ payrollAccess.funding = { view: true, extra: false };
 payrollAccess.transactions = { view: true, extra: true };
 payrollAccess.cycles = { view: true, extra: true };
 
+const financeAccess = blankAccess();
+financeAccess.funding = { view: true, extra: false };
+financeAccess.transactions = { view: true, extra: true };
+financeAccess.cycles = { view: true, extra: false };
+
+export const accountantRole: Role = {
+  id: "accountant",
+  name: "Accountant",
+  kind: "Custom role",
+  description: "Review transactions and export payroll reports.",
+  members: 0,
+  access: (() => {
+    const access = blankAccess();
+    access.transactions = { view: true, extra: true };
+    return access;
+  })(),
+  setIds: [],
+};
+
+export const kelechiInvite: TeamMember = {
+  id: "kelechi",
+  name: "Kelechi Okafor",
+  email: "kelechi.okafor@acmefoods.com",
+  initials: "KO",
+  roleId: "accountant",
+  status: "Invited",
+};
+
 export const roles: Role[] = [
   { id: "owner", name: "Workspace owner", kind: "System role", description: "Full access to the workspace, including administrator access and security.", members: 1, access: fullAccess(), setIds: [] },
   { id: "people", name: "People operations", kind: "Custom role", description: "Invite employees, manage their details and keep work records up to date.", members: 1, access: peopleAccess, setIds: [] },
   { id: "payroll", name: "Payroll manager", kind: "Custom role", description: "Confirm earnings and reconcile payroll records and transactions.", members: 1, access: payrollAccess, setIds: [] },
+  { id: "finance", name: "Finance admin", kind: "Custom role", description: "Review funding, payroll cycles and transactions.", members: 1, access: financeAccess, setIds: [] },
 ];
 
 export const team: TeamMember[] = [
   { id: "shai", name: "Shai Hulud", email: "shai.hulud@acmefoods.com", initials: "SH", roleId: "owner", status: "Active" },
+  { id: "bola", name: "Bola Adebayo", email: "bola.adebayo@acmefoods.com", initials: "BA", roleId: "finance", status: "Active" },
   { id: "ngozi", name: "Ngozi Eze", email: "ngozi.eze@acmefoods.com", initials: "NE", roleId: "people", status: "Active" },
   { id: "mariam", name: "Mariam Bello", email: "mariam.bello@acmefoods.com", initials: "MB", roleId: "payroll", status: "Active" },
 ];

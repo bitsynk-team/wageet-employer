@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { inputClass } from "@/components/portal/ui";
+import { roleFieldClass } from "@/components/portal/roles-ui";
 import type { Employee } from "@/lib/types";
 
 export function MemberSearch({
@@ -37,13 +37,13 @@ export function MemberSearch({
 
   return (
     <div ref={ref} className="relative text-sm">
-      <span className="mb-1.5 block font-medium text-[#0f2a1f]">Work email</span>
+      <span className="mb-1.5 block text-sm font-medium text-[#112c23]">Work email</span>
       <input
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
-        className={inputClass}
+        className={roleFieldClass}
         placeholder="Search by name or email"
         value={query}
         onFocus={() => setOpen(true)}
@@ -54,12 +54,12 @@ export function MemberSearch({
           setOpen(true);
         }}
       />
-      {selected ? <p className="mt-1 text-xs text-[#4e6358]">{selected.name}</p> : null}
+      {selected ? <p className="mt-1 text-xs text-[#53675e]">{selected.name}</p> : null}
       {error ? <p className="mt-1 text-xs text-[#b42318]">{error}</p> : null}
       {open ? (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-52 w-full overflow-auto rounded-lg border border-[#dfe5df] bg-white py-1 shadow-[0_5px_16px_rgba(10,31,20,0.15)]">
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-52 w-full overflow-auto rounded-[8px] border border-[#dfe5df] bg-white p-1 shadow-[0px_8px_24px_rgba(17,44,35,0.12)]">
           {matches.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-[#4e6358]">No onboarded employees match that name or email.</li>
+            <li className="px-3 py-2 text-sm text-[#53675e]">No onboarded employees match that name or email.</li>
           ) : (
             matches.map((person) => (
               <li key={person.id}>
@@ -67,15 +67,15 @@ export function MemberSearch({
                   type="button"
                   role="option"
                   aria-selected={person.id === selectedId}
-                  className="flex w-full flex-col px-3 py-2 text-left hover:bg-[#f4f6f3]"
+                  className={`flex w-full flex-col rounded-[5px] px-3 py-2 text-left ${person.id === selectedId ? "bg-[#e7f2e8]" : "hover:bg-[#f4f6f3]"}`}
                   onClick={() => {
                     onSelect(person);
                     onQuery(person.email);
                     setOpen(false);
                   }}
                 >
-                  <span className="text-sm font-medium text-[#162e25]">{person.name}</span>
-                  <span className="text-xs text-[#4e6358]">{person.email}</span>
+                  <span className="text-sm font-medium text-[#112c23]">{person.name}</span>
+                  <span className="text-xs text-[#53675e]">{person.email}</span>
                 </button>
               </li>
             ))

@@ -13,7 +13,7 @@ const rows = [
 
 export default function HeldRecordsPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading held records…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading held records…</p>}>
       <HeldRecords />
     </Suspense>
   );
@@ -28,9 +28,9 @@ function HeldRecords() {
   return (
     <div className="px-4 py-4">
       <RecordHeading title="Records needing attention" subtitle="Payroll API · Delivery received 13 Nov at 08:05 WAT" />
-      <section className="mt-4 overflow-hidden rounded-2xl border border-[#e6e8e3]">
+      <section className="mt-4 overflow-hidden rounded-[10px] border border-[#e3e7e5]">
         <div className="px-4 py-3">
-          <h2 className="font-semibold text-[#0f2a1f]">Held records</h2>
+          <h2 className="font-semibold text-[#09090b]">Held records</h2>
           {open.length === 0 ? null : <RecordNote>Approved records post automatically. Review the held items below.</RecordNote>}
         </div>
         {open.length === 0 ? (
@@ -39,7 +39,7 @@ function HeldRecords() {
           <div className="max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
-                <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+                <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
                   {["Employee or source ID", "Reason held", "Work date", "Action"].map((heading) => (
                     <th key={heading} className="px-4 py-2 font-medium">{heading}</th>
                   ))}
@@ -51,7 +51,7 @@ function HeldRecords() {
                     <td className="px-4 py-3 font-medium">{row.who}</td>
                     <td className="px-4 py-3">{row.reason}</td>
                     <td className="px-4 py-3">{row.date}</td>
-                    <td className="px-4 py-3"><Link href={row.href} className="inline-flex h-9 items-center rounded-lg border border-[#e4e4e7] px-3">{row.action}</Link></td>
+                    <td className="px-4 py-3 text-right"><Link href={row.href} className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] px-3 text-sm font-medium text-[#09090b]">{row.action}</Link></td>
                   </tr>
                 ))}
               </tbody>

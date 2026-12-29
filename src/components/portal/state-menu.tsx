@@ -13,7 +13,7 @@ export function StateMenu() {
   const params = useSearchParams();
   const search = params.toString();
   const [open, setOpen] = useState(false);
-  const page = useMemo(() => pageStatesFor(pathname), [pathname]);
+  const page = useMemo(() => pageStatesFor(pathname, search, portal), [pathname, search, portal]);
   const count = pageStateCount(page);
   const multi = count > 1;
   const activeId = useMemo(() => activeStateId(pathname, search, portal), [pathname, search, portal]);
@@ -40,7 +40,7 @@ export function StateMenu() {
           <div className="flex items-center justify-between border-b border-[#e7e9e9] px-3 py-2.5">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[#162e25]">{page?.label ?? "This page"}</p>
-              <p className="text-[11px] text-[#7a8a80]">{multi ? `${count} states on this page` : "This page has one view"}</p>
+              <p className="text-[11px] text-[#7a8a80]">{multi ? `${count} states on this screen` : "This screen has one view"}</p>
             </div>
             <button type="button" className="inline-flex size-8 items-center justify-center rounded-lg text-[#4e6358] hover:bg-[#f4f6f3]" aria-label="Collapse UI states" onClick={() => setOpen(false)}>
               <ChevronIcon />
@@ -75,7 +75,7 @@ export function StateMenu() {
                 </section>
               );
             }) : (
-              <p className="px-2 py-3 text-sm text-[#4e6358]">Open a page with more than one designed state to switch views here.</p>
+              <p className="px-2 py-3 text-sm text-[#4e6358]">This screen has one designed view.</p>
             )}
           </div>
         </div>

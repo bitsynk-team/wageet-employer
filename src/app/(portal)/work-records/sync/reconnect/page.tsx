@@ -15,15 +15,15 @@ export default function ReconnectPayrollPage() {
       <RecordCard title="Update credential">
         <label className="mt-3 block text-sm">
           <span className="mb-1 block font-medium">Source endpoint</span>
-          <input readOnly value="https://payroll.example/approved" className="h-11 w-full rounded-lg border border-[#dce4de] bg-white px-3" />
+          <input readOnly value="https://payroll.example/approved" className="h-11 w-full rounded-lg border border-[#e3e7e5] bg-white px-3" />
         </label>
         <label className="mt-3 block text-sm">
           <span className="mb-1 block font-medium">Replacement access token</span>
-          <input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder="••••••••••••••••" className="h-11 w-full rounded-lg border border-[#dce4de] px-3" />
+          <input type="password" value={token} onChange={(event) => setToken(event.target.value)} placeholder="••••••••••••••••" className="h-11 w-full rounded-lg border border-[#e3e7e5] px-3" />
         </label>
         <RecordNote tone="blue">Retry uses the original delivery reference to avoid posting the same earnings twice.</RecordNote>
         <RecordActions>
-          <button type="button" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm" onClick={() => router.push("/work-records/sync/overdue")}>Cancel</button>
+          <button type="button" className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm" onClick={() => router.push("/work-records/sync/overdue")}>Cancel</button>
           <DarkButton onClick={() => { portal.notify("Payroll source reconnected."); router.push("/work-records/sync"); }}>Test and retry</DarkButton>
         </RecordActions>
       </RecordCard>

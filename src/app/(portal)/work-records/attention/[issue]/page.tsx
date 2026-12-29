@@ -22,7 +22,7 @@ function LeaveReview() {
     <div className="px-4 py-4">
       <RecordHeading title="Review unpaid leave" subtitle="Salary accrual · Ada Okafor · EMP001" />
       <RecordCard>
-        <h2 className="text-base font-semibold text-[#0f2a1f]">12 November 2026</h2>
+        <h2 className="text-base font-semibold text-[#09090b]">12 November 2026</h2>
         <dl className="mt-2">
           <RecordLine label="Approved leave" value="One unpaid calendar day · HR record LV-021" />
           <RecordLine label="Already accrued for this date" value={naira(10000)} />
@@ -55,7 +55,7 @@ function MatchReview() {
           <RecordLine label="Reason held" value="EMP020 is not an employee ID in this organisation." />
         </dl>
         <label className="mt-4 block text-sm">
-          <span className="mb-1 block font-medium text-[#0f2a1f]">Matching employee at Acme Foods</span>
+          <span className="mb-1 block font-medium text-[#09090b]">Matching employee at Acme Foods</span>
           <RecordFieldSelect ariaLabel="Matching employee" value={label} options={options} onChange={setLabel} />
         </label>
         <RecordNote tone="blue">Confirm this match for this record only. Fix the employee ID in the payroll source for future deliveries.</RecordNote>
@@ -81,7 +81,7 @@ function ConflictReview() {
         <div className="mt-3 max-w-full overflow-x-auto overscroll-x-contain rounded-xl border border-[#eef0ea] [&_th]:whitespace-nowrap">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead>
-              <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+              <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
                 {["Version", "Hours", "Earned amount"].map((heading) => <th key={heading} className="px-3 py-2 font-medium">{heading}</th>)}
               </tr>
             </thead>
@@ -95,7 +95,7 @@ function ConflictReview() {
         <RecordLine label="Reason supplied by payroll" value="Revised approved hours" />
         <RecordNote tone="blue">Apply only the difference. Keeping the current record dismisses this incoming change.</RecordNote>
         <RecordActions>
-          <button type="button" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm" onClick={() => { portal.resolveAttention("tomi"); portal.notify("Current record kept."); router.push("/work-records/held"); }}>Keep current record</button>
+          <button type="button" className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm" onClick={() => { portal.resolveAttention("tomi"); portal.notify("Current record kept."); router.push("/work-records/held"); }}>Keep current record</button>
           <DarkButton onClick={() => { portal.resolveAttention("tomi"); portal.notify("Approved update applied. Difference −₦1,500."); router.push("/work-records/held"); }}>Apply −₦1,500</DarkButton>
         </RecordActions>
       </RecordCard>

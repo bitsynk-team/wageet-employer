@@ -12,12 +12,12 @@ export default function DeliveryHistoryPage() {
   return (
     <div className="px-4 py-4">
       <RecordHeading title="Delivery history" subtitle="Payroll API · Scheduled deliveries and recovery" />
-      <section className="mt-4 overflow-hidden rounded-2xl border border-[#e6e8e3]">
-        <h2 className="px-4 py-3 font-semibold text-[#0f2a1f]">Recent payroll deliveries</h2>
+      <section className="mt-4 overflow-hidden rounded-[10px] border border-[#e3e7e5]">
+        <h2 className="px-4 py-3 font-semibold text-[#09090b]">Recent payroll deliveries</h2>
         <div className="max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+              <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
                 {["Expected (WAT)", "Last confirmed work date", "Status", "Action"].map((heading) => (
                   <th key={heading} className="px-4 py-2 font-medium">{heading}</th>
                 ))}
@@ -29,7 +29,7 @@ export default function DeliveryHistoryPage() {
                   <td className="px-4 py-3">{row.when}</td>
                   <td className="px-4 py-3">{row.through}</td>
                   <td className="px-4 py-3"><RecordChip value={row.status} /></td>
-                  <td className="px-4 py-3"><Link href={row.href} className="font-medium text-[#1a6849]">{row.action} →</Link></td>
+                  <td className="px-4 py-3"><Link href={row.href} className="text-[#646a6b]">{row.action} →</Link></td>
                 </tr>
               ))}
             </tbody>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DateField } from "@/components/portal/date-field";
 import { RequiredNote, SetupActions, SetupCard, SetupPage, SupportLine, fieldClass, labelClass } from "@/components/portal/setup-ui";
 import { usePortal } from "@/components/portal/store";
@@ -13,13 +13,35 @@ type Row = { email: string; start: string; account: string; bank: string };
 const banks = ["Access Bank", "Guaranty Trust Bank", "Zenith Bank", "United Bank for Africa"];
 
 export default function AddEmployeesPage() {
+  return (
+    <Suspense>
+      <AddEmployeesScreen />
+    </Suspense>
+  );
+}
+
+function AddEmployeesScreen() {
+  const params = useSearchParams();
+  return <AddEmployeesForm key={params.toString()} />;
+}
+
+function AddEmployeesForm() {
   const portal = usePortal();
   const router = useRouter();
-  const [mode, setMode] = useState<"individual" | "sheet">("individual");
-  const [rows, setRows] = useState<Row[]>([{ email: "", start: "", account: "1023456789", bank: "" }]);
-  const [errors, setErrors] = useState<string[]>([]);
-  const [fileError, setFileError] = useState("");
-  const [openBank, setOpenBank] = useState<number | null>(null);
+  const params = useSearchParams();
+  const [mode, setMode] = useState<"individual" | "sheet">(params.get("mode") === "sheet" ? "sheet" : "individual");
+  const [rows, setRows] = useState<Row[]>(
+    params.get("rows") === "3"
+      ? [
+          { email: "ada@acmefoods.com", start: "02/11/2026", account: "1023456789", bank: "Access Bank" },
+          { email: "tomi@example.com", start: "02/11/2026", account: "", bank: "" },
+          { email: "ngozi@example.com", start: "02/11/2026", account: "0123456789", bank: "" },
+        ]
+      : [{ email: "", start: "", account: "1023456789", bank: "" }],
+  );
+  const [errors, setErrors] = useState<string[]>(params.get("error") === "1" ? ["Enter each email and start date."] : []);
+  const [fileError, setFileError] = useState(params.get("file") === "error" ? "Use the CSV template so Wageet can show invitation results. No invitations have been sent." : "");
+  const [openBank, setOpenBank] = useState<number | null>(params.get("bank") === "1" ? 0 : null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   function update(index: number, key: keyof Row, value: string) {
@@ -42,13 +64,11 @@ export default function AddEmployeesPage() {
 
   function onFile(file: File | undefined) {
     if (!file) return;
-    if (!/\.csv$/i.test(file.name)) {
+    if (!/\.(csv|xlsx)$/i.test(file.name)) {
       setFileError("Use the CSV template so Wageet can show invitation results. No invitations have been sent.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const results = parseInvitationCsv(String(reader.result ?? ""));
+    const finish = (results: ReturnType<typeof parseInvitationCsv>) => {
       if (!results) {
         setFileError("Wageet could not read that file. Use the invitation template. No invitations have been sent.");
         return;
@@ -60,15 +80,27 @@ export default function AddEmployeesPage() {
         portal.inviteEmployee({ name, email: row.email, role: "Member", joined: row.start });
       });
       portal.saveInvitationResults(results);
-      router.push("/get-started/employees/results");
+      router.push(/\.xlsx$/i.test(file.name) ? "/get-started/employees/results?demo=partial" : "/get-started/employees/results");
     };
+    if (/\.xlsx$/i.test(file.name)) {
+      finish([
+        { email: "ada@acmefoods.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verified", row: 2 },
+        { email: "tomi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Missing", row: 3 },
+        { email: "ngozi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Incomplete", row: 4 },
+        { email: "sam@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verification failed", row: 5 },
+        { email: "femi@example.com", start: "Missing", status: "Needs correction", bank: "Missing", row: 6 },
+      ]);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => finish(parseInvitationCsv(String(reader.result ?? "")));
     reader.readAsText(file);
   }
 
   return (
     <SetupPage title="Add Employee" subtitle="Invite an employee individually or upload a list.">
       <SetupCard className="max-w-[760px]">
-        <RequiredNote />
+        {errors.some(Boolean) ? <p className="text-xs text-[#fa4d01]">Enter each email and start date.</p> : <RequiredNote />}
         <div className="mt-6 flex w-[374px] max-w-full gap-1 rounded-lg border border-[#dce4de] p-1">
           {(["individual", "sheet"] as const).map((item) => (
             <button
@@ -134,7 +166,6 @@ export default function AddEmployeesPage() {
                     ) : null}
                   </div>
                 </div>
-                {errors[index] ? <p className="mt-2 text-sm text-[#b42318]">{errors[index]}</p> : null}
                 <div className="mt-5 border-b border-[#dce4de]" />
               </div>
             ))}
@@ -142,7 +173,7 @@ export default function AddEmployeesPage() {
               <img src="/icons/setup/plus.svg" alt="" className="size-5" />
               Add Another Employee
             </button>
-            <SetupActions backHref="/get-started" primary={rows.length === 1 ? "Send invitation" : `Send ${rows.length} invitations`} onPrimary={send} />
+            <SetupActions backHref="/get-started" primary={rows.length === 1 ? "Send invitation" : `Send ${rows.length} invitations`} onPrimary={send} hideBack />
           </div>
         ) : (
           <div className="mt-6 max-w-[696px]">

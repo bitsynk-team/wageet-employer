@@ -38,7 +38,7 @@ const uploadedRows = [
 
 export default function ConfirmedRecordsPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading confirmed records…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading confirmed records…</p>}>
       <ConfirmedRecords />
     </Suspense>
   );
@@ -59,14 +59,14 @@ function ConfirmedRecords() {
     <div className="px-4 py-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <RecordHeading title="Confirmed work records" subtitle="Employee earnings from active sources. Dates are shown in Africa/Lagos time." />
-        <OutlineLink href="/work-records">Work records</OutlineLink>
+        <OutlineLink href="/work-records">← Work records</OutlineLink>
       </div>
-      <section className="mt-4 overflow-hidden rounded-2xl border border-[#e6e8e3]">
-        <h2 className="px-4 py-3 font-semibold text-[#0f2a1f]">Recent confirmed records</h2>
+      <section className="mt-4 overflow-hidden rounded-[10px] border border-[#e3e7e5]">
+        <h2 className="px-4 py-3 text-base font-medium text-[#09090b]">Recent confirmed records</h2>
         <div className="max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+              <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
                 {["Employee", "Work date", "Earnings", "Source", "Result"].map((heading) => <th key={heading} className="px-4 py-2 font-medium">{heading}</th>)}
               </tr>
             </thead>
@@ -80,7 +80,7 @@ function ConfirmedRecords() {
           </table>
         </div>
         <div className="flex justify-end px-4 py-3">
-          <Link href="/work-records/all" className="text-sm font-medium text-[#1a6849]">Earlier records & exports</Link>
+          <Link href="/work-records/all" className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-3 text-sm font-medium text-[#09090b]">Earlier records & exports</Link>
         </div>
       </section>
     </div>

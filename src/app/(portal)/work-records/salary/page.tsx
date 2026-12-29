@@ -8,7 +8,7 @@ import { usePortal } from "@/components/portal/store";
 
 export default function SalaryAccrualPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading salary accrual…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading salary accrual…</p>}>
       <SalaryAccrual />
     </Suspense>
   );
@@ -35,7 +35,7 @@ function SalaryAccrual() {
         <RecordActions>
           <OutlineLink href="/work-records">Work records</OutlineLink>
           <OutlineLink href="/work-records/attention/leave">Review adjustment</OutlineLink>
-          <Link href="/work-records/salary/setup" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-bold text-[#fffff4]">Edit setup</Link>
+          <Link href="/work-records/salary/setup" className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white">Edit setup</Link>
         </RecordActions>
       </RecordCard>
     </div>
