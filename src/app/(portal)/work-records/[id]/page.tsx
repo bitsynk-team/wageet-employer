@@ -9,5 +9,5 @@ export default function RecordDetailPage() {
   useEffect(() => {
     router.replace(`/work-records/all?record=${id}`);
   }, [id, router]);
-  return <p className="p-6 text-sm text-[#526459]">Opening work record…</p>;
+  return <p className="p-6 text-sm text-[#646a6b]">Opening work record…</p>;
 }

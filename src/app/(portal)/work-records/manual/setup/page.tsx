@@ -7,7 +7,7 @@ import { usePortal } from "@/components/portal/store";
 
 export default function ManualUploadSetupPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading upload schedule…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading upload schedule…</p>}>
       <ManualUploadSetup />
     </Suspense>
   );
@@ -31,7 +31,7 @@ function ManualUploadSetup() {
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Employee group</span>
-            <input readOnly value="Contract staff" className="h-9 w-full rounded-[7px] border border-[#dfe5dd] bg-white px-3" />
+            <input readOnly value="Contract staff" className="h-9 w-full rounded-[7px] border border-[#e3e7e5] bg-white px-3" />
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Upload frequency</span>
@@ -43,7 +43,7 @@ function ManualUploadSetup() {
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Timezone</span>
-            <input readOnly value="Africa/Lagos · WAT" className="h-9 w-full rounded-[7px] border border-[#dfe5dd] bg-white px-3" />
+            <input readOnly value="Africa/Lagos · WAT" className="h-9 w-full rounded-[7px] border border-[#e3e7e5] bg-white px-3" />
           </label>
         </div>
         <RecordNote tone="blue">Wageet shows the last confirmed work date until the next file is reviewed. One file can cover many employees and dates.</RecordNote>

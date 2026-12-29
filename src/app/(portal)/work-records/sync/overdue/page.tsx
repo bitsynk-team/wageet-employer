@@ -17,7 +17,7 @@ export default function OverdueDeliveryPage() {
         <RecordNote>Employees retain their previously confirmed earnings. New work stays pending until the source is available.</RecordNote>
         <RecordActions>
           <OutlineLink href="/work-records">Work records</OutlineLink>
-          <Link href="/work-records/sync/reconnect" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-bold text-[#fffff4]">Reconnect source</Link>
+          <Link href="/work-records/sync/reconnect" className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white">Reconnect source</Link>
         </RecordActions>
       </RecordCard>
     </div>

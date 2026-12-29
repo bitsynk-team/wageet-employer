@@ -7,7 +7,7 @@ import { RecordBanner, RecordChip, RecordHeading } from "@/components/portal/rec
 
 export default function SubmissionDetailsPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading submission…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading submission…</p>}>
       <Submission />
     </Suspense>
   );
@@ -43,10 +43,10 @@ function Submission() {
     <div className="px-4 py-4">
       <RecordHeading title="Submission details" subtitle={meta} />
       <RecordBanner>{summary}</RecordBanner>
-      <div className="mt-4 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl border border-[#e6e8e3] [&_th]:whitespace-nowrap">
+      <div className="mt-4 max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead>
-            <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+            <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
               {headings.map((heading) => <th key={heading} className="px-4 py-2 font-medium">{heading}</th>)}
             </tr>
           </thead>
@@ -55,7 +55,7 @@ function Submission() {
               <tr key={row.join("-")} className="border-t border-[#f0f2f0]">
                 {row.slice(0, headings.length).map((cell, index) => (
                   <td key={index} className="px-4 py-3">
-                    {headings[index] === "Validation" || (headings[index] === "Outcome" && (cell === "Confirmed" || cell === "Corrected")) ? <RecordChip value={cell} /> : cell === "View record →" ? <Link href={row[7] ?? "/work-records/all"} className="font-medium text-[#1a6849]">View record →</Link> : cell}
+                    {headings[index] === "Validation" || (headings[index] === "Outcome" && (cell === "Confirmed" || cell === "Corrected")) ? <RecordChip value={cell} /> : cell === "View record →" ? <Link href={row[7] ?? "/work-records/all"} className="text-[#646a6b]">View record →</Link> : cell}
                   </td>
                 ))}
               </tr>
@@ -64,8 +64,8 @@ function Submission() {
         </table>
       </div>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <Link href="/work-records/all?view=submissions" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm">All submissions</Link>
-        {operations ? null : <Link href="/work-records/all" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white">View all records</Link>}
+        <Link href="/work-records/all?view=submissions" className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm">All submissions</Link>
+        {operations ? null : <Link href="/work-records/all" className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white">View all records</Link>}
       </div>
     </div>
   );

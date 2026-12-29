@@ -37,7 +37,7 @@ function Field({ label, value }: { label: string; value: string }) {
   return (
     <label className="block text-sm">
       <span className="mb-1 block font-medium">{label}</span>
-      <input readOnly value={value} className="h-9 w-full rounded-[7px] border border-[#dfe5dd] bg-white px-3" />
+      <input readOnly value={value} className="h-9 w-full rounded-[7px] border border-[#e3e7e5] bg-white px-3" />
     </label>
   );
 }

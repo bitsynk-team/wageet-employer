@@ -1,29 +1,47 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DateField, parsePortalDate } from "@/components/portal/date-field";
-import { WeekExceptionDialog } from "@/components/portal/week-exception";
+import { DayExceptionDialog, WeekExceptionDialog } from "@/components/portal/week-exception";
 import { RequiredNote, SetupActions, SetupCard, SetupPage, SupportLine, fieldClass, labelClass } from "@/components/portal/setup-ui";
 import { usePortal } from "@/components/portal/store";
+import { MonthExceptionDialog } from "@/app/(portal)/settings/payroll/page";
 import type { Payroll } from "@/lib/types";
 import { cn } from "cn";
 
 const frequencies = ["Monthly", "Weekly", "Daily"] as const;
 
 export default function PayrollSetupPage() {
+  return (
+    <Suspense>
+      <PayrollScreen />
+    </Suspense>
+  );
+}
+
+function PayrollScreen() {
+  const params = useSearchParams();
+  return <PayrollForm key={params.toString()} />;
+}
+
+function PayrollForm() {
   const portal = usePortal();
   const router = useRouter();
-  const [frequency, setFrequency] = useState<Payroll["frequency"]>(portal.payroll.frequency);
-  const [open, setOpen] = useState(false);
-  const [exceptionOpen, setExceptionOpen] = useState(false);
+  const params = useSearchParams();
+  const frequencyParam = params.get("frequency");
+  const [frequency, setFrequency] = useState<Payroll["frequency"]>(
+    frequencyParam === "Weekly" || frequencyParam === "Daily" || frequencyParam === "Monthly" ? frequencyParam : portal.payroll.frequency,
+  );
+  const [open, setOpen] = useState(params.get("menu") === "1");
+  const [exceptionOpen, setExceptionOpen] = useState(params.get("exception") === "1");
   const [dates, setDates] = useState({
     start: asDmy(portal.payroll.start, "01/11/2026"),
     end: asDmy(portal.payroll.end, "30/11/2026"),
     payday: asDmy(portal.payroll.payday, "30/11/2026"),
     cutoff: asDmy(portal.payroll.cutoff, "28/11/2026"),
   });
-  const [discardOpen, setDiscardOpen] = useState(false);
+  const [discardOpen, setDiscardOpen] = useState(params.get("discard") === "1");
   const initialDates = {
     start: asDmy(portal.payroll.start, "01/11/2026"),
     end: asDmy(portal.payroll.end, "30/11/2026"),
@@ -115,11 +133,13 @@ export default function PayrollSetupPage() {
               </p>
             </div>
           </div>
-          <SetupActions backHref="/get-started" primary="Save cycle" onPrimary={save} onBack={leave} />
+          <SetupActions backHref="/get-started" primary="Save cycle" onPrimary={save} onBack={leave} hideBack />
         </div>
       </SetupCard>
       <SupportLine align="left" />
-      <WeekExceptionDialog open={exceptionOpen} onClose={() => setExceptionOpen(false)} />
+      {frequency === "Monthly" ? (exceptionOpen ? <MonthExceptionDialog initial={null} onClose={() => setExceptionOpen(false)} /> : null) : null}
+      {frequency === "Weekly" ? <WeekExceptionDialog open={exceptionOpen} onClose={() => setExceptionOpen(false)} /> : null}
+      {frequency === "Daily" ? <DayExceptionDialog open={exceptionOpen} onClose={() => setExceptionOpen(false)} /> : null}
       {discardOpen ? (
         <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
           <button type="button" className="absolute inset-0 bg-[#0f2a1f]/40" aria-label="Close dialog" onClick={() => setDiscardOpen(false)} />

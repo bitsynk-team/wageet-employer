@@ -20,7 +20,7 @@ const submissions = [
 
 export default function AllRecordsPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading work records…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading work records…</p>}>
       <RecordsDirectory />
     </Suspense>
   );
@@ -145,17 +145,16 @@ function RecordsDirectory() {
         <div className="flex flex-wrap gap-2">
           {empty ? null : (
             <>
-              <button type="button" className="inline-flex h-9 items-center gap-2 rounded-[7px] border border-[#dfe5dd] bg-white px-3 text-sm" onClick={() => setExportOpen(true)}>
+              <button type="button" className="inline-flex h-9 items-center gap-2 rounded-[8px] border border-[#e3e7e5] bg-white px-3 text-sm font-medium text-[#09090b]" onClick={() => setExportOpen(true)}>
                 <RecordIcon name="download" />
                 Export
               </button>
-              <Link href="/work-records/upload" className="inline-flex h-9 items-center gap-2 rounded-[7px] border border-[#dfe5dd] bg-white px-3 text-sm">
-                <RecordIcon name="upload" />
+              <Link href="/work-records/upload" className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-3 text-sm font-medium text-[#09090b]">
                 Upload records
               </Link>
             </>
           )}
-          <button type="button" className="inline-flex h-9 items-center gap-2 rounded-[7px] bg-[#0f2a1f] px-3 text-sm font-bold text-[#fffff4]" onClick={() => { setAddOpen(true); setPastOpen(false); }}>
+          <button type="button" className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-[#0f2a1f] px-3 text-sm font-medium text-white" onClick={() => { setAddOpen(true); setPastOpen(false); }}>
             <RecordIcon name="add" />
             Add record
           </button>
@@ -163,39 +162,39 @@ function RecordsDirectory() {
       </div>
 
       <div className="mt-4 flex gap-6 border-b border-[#ececed] text-sm font-medium">
-        <button type="button" className={cn("pb-2", tab === "records" ? "border-b-2 border-[#153a2b] text-[#162e25]" : "text-[#71717a]")} onClick={() => showTab("records")}>All records</button>
-        <button type="button" className={cn("pb-2", tab === "submissions" ? "border-b-2 border-[#153a2b] text-[#162e25]" : "text-[#71717a]")} onClick={() => showTab("submissions")}>Submissions</button>
+        <button type="button" className={cn("pb-2", tab === "records" ? "border-b-2 border-[#153a2b] text-[#09090b]" : "text-[#646a6b]")} onClick={() => showTab("records")}>All records</button>
+        <button type="button" className={cn("pb-2", tab === "submissions" ? "border-b-2 border-[#153a2b] text-[#09090b]" : "text-[#646a6b]")} onClick={() => showTab("submissions")}>Submissions</button>
       </div>
 
       {tab === "records" ? (
         empty ? (
-          <div className="mt-4 rounded-2xl border border-[#e4e4e7] px-4 py-16 text-center">
-            <span className="mx-auto inline-flex size-10 items-center justify-center rounded-xl bg-[#e7f6ee]">
+          <div className="mt-4 rounded-[10px] border border-[#e3e7e5] px-4 py-16 text-center">
+            <span className="mx-auto inline-flex size-10 items-center justify-center rounded-xl bg-[#e1f4ef]">
               <RecordIcon name="file" />
             </span>
-            <p className="mt-3 text-sm font-semibold text-[#162e25]">No work records yet</p>
-            <p className="mt-1 text-sm text-[#526459]">Submit a record or upload a spreadsheet to confirm employee earnings.</p>
-            <button type="button" className="mt-4 inline-flex h-9 items-center rounded-lg bg-[#0f2a1f] px-3 text-sm font-bold text-[#fffff4]" onClick={() => setAddOpen(true)}>Add first record</button>
+            <p className="mt-3 text-sm font-medium text-[#09090b]">No work records yet</p>
+            <p className="mt-1 text-sm text-[#646a6b]">Submit a record or upload a spreadsheet to confirm employee earnings.</p>
+            <button type="button" className="mt-4 inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-3 text-sm font-medium text-white" onClick={() => setAddOpen(true)}>Add first record</button>
           </div>
         ) : (
           <>
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-2">
-                <RecordSelect ariaLabel="Sort by" value={sort} display="Sort by" options={["Newest first", "Oldest first"]} onChange={setSort} widthClass="w-auto min-w-[108px]" />
+                <RecordSelect ariaLabel="Sort by" icon="sort" value={sort} display="Sort by" options={["Newest first", "Oldest first"]} onChange={setSort} widthClass="w-auto min-w-[108px]" />
                 <RecordSelect ariaLabel="Status" icon="filter" value={status} options={["All statuses", "Corrected", "Confirmed"]} onChange={setStatus} widthClass="w-auto min-w-[128px]" />
               </div>
               <div className="relative sm:w-[240px]">
                 <RecordIcon name="search" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
                 <input
-                  className="h-9 w-full rounded-[7px] border border-[#dfe5dd] bg-white pr-8 pl-9 text-sm outline-none placeholder:text-[#98a29c]"
+                  className="h-9 w-full rounded-[7px] border border-[#e3e7e5] bg-white pr-8 pl-9 text-sm outline-none placeholder:text-[#646a6b]"
                   placeholder="Search employee or ID"
                   value={query}
                   onFocus={() => setSearchOpen(true)}
                   onChange={(event) => { setQuery(event.target.value); setSearchOpen(true); }}
                 />
-                {query ? <button type="button" aria-label="Clear search" className="absolute top-1/2 right-2 -translate-y-1/2 text-[#71717a]" onClick={() => { setQuery(""); setSearchOpen(false); }}>×</button> : null}
+                {query ? <button type="button" aria-label="Clear search" className="absolute top-1/2 right-2 -translate-y-1/2 text-[#646a6b]" onClick={() => { setQuery(""); setSearchOpen(false); }}>×</button> : null}
                 {searchOpen && suggestions.length > 0 ? (
-                  <ul className="absolute z-20 mt-1 w-full rounded-lg border border-[#dfe5dd] bg-white p-1 shadow-lg">
+                  <ul className="absolute z-20 mt-1 w-full rounded-lg border border-[#e3e7e5] bg-white p-1 shadow-lg">
                     {suggestions.slice(0, 5).map((record) => (
                       <li key={`${record.code}-${record.name}`}>
                         <button type="button" className="w-full rounded px-3 py-2 text-left text-sm hover:bg-[#f4f6f3]" onClick={() => { setQuery(`${record.code} · ${record.name}`); setSearchOpen(false); }}>
@@ -209,27 +208,27 @@ function RecordsDirectory() {
             </div>
             {notice ? <RecordBanner>{notice}</RecordBanner> : null}
             <div className="mt-3 max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
-              <table className="w-full min-w-[760px] text-left text-sm">
+              <table className="w-full min-w-[760px] text-left text-[13px]">
                 <thead>
-                  <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
-                    {["Employee", "Employee ID", "Work date", "Hours", "Earnings", "Status", ""].map((heading) => <th key={heading || "go"} className="px-4 py-2 font-medium">{heading}</th>)}
+                  <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
+                    {["Employee", "Employee ID", "Work date", "Hours", "Earnings", "Status", ""].map((heading) => <th key={heading || "go"} className="px-4 py-2 font-normal">{heading}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {rows.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-10 text-center text-[#526459]">No records match.</td>
+                      <td colSpan={7} className="px-4 py-10 text-center text-[#646a6b]">No records match.</td>
                     </tr>
                   ) : rows.map((record) => (
                     <tr key={record.id} className="border-t border-dashed border-[#ececed]">
-                      <td className="px-4 py-3 font-medium text-[#162e25]">{record.name}</td>
+                      <td className="px-4 py-3 font-medium text-[#09090b]">{record.name}</td>
                       <td className="px-4 py-3">{record.code}</td>
                       <td className="px-4 py-3">{record.date}</td>
                       <td className="px-4 py-3">{record.hours}</td>
                       <td className="px-4 py-3">{naira(record.amount)}</td>
                       <td className="px-4 py-3"><RecordChip value={record.status} /></td>
                       <td className="px-4 py-3 text-right">
-                        <button type="button" className="text-[#526459]" aria-label={`Open ${record.name}`} onClick={() => { setSelected(record); setCorrecting(false); }}>
+                        <button type="button" className="text-[#646a6b]" aria-label={`Open ${record.name}`} onClick={() => { setSelected(record); setCorrecting(false); }}>
                           <RecordIcon name="next" className="size-3.5" />
                         </button>
                       </td>
@@ -242,16 +241,16 @@ function RecordsDirectory() {
         )
       ) : (
         <div className="mt-3 max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-[13px]">
             <thead>
-              <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
-                {["Submission", "Pay period", "Submitted", "Records", "Status", ""].map((heading) => <th key={heading || "go"} className="px-4 py-2 font-medium">{heading}</th>)}
+              <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
+                {["Submission", "Pay period", "Submitted", "Records", "Status", ""].map((heading) => <th key={heading || "go"} className="px-4 py-2 font-normal">{heading}</th>)}
               </tr>
             </thead>
             <tbody>
               {submissionRows.map((file) => (
                 <tr key={file.name} className="border-t border-dashed border-[#ececed]">
-                  <td className="px-4 py-3 font-medium"><Link href={file.href} className="text-[#162e25]">{file.name}</Link></td>
+                  <td className="px-4 py-3 font-medium"><Link href={file.href} className="text-[#09090b]">{file.name}</Link></td>
                   <td className="px-4 py-3">{file.period}</td>
                   <td className="px-4 py-3">{file.submitted}</td>
                   <td className="px-4 py-3">{file.records}</td>
@@ -264,7 +263,7 @@ function RecordsDirectory() {
         </div>
       )}
       {empty && tab === "records" ? null : (
-        <p className="mt-4 flex items-center justify-between text-xs text-[#71717a]">
+        <p className="mt-4 flex items-center justify-between text-xs text-[#646a6b]">
           <span>{footer}</span>
           <span>Page 1 of 1</span>
         </p>
@@ -276,7 +275,7 @@ function RecordsDirectory() {
             <CorrectForm record={selected} onClose={() => setCorrecting(false)} onSaved={() => { setNotice("Correction saved. November earnings updated."); setSelected(null); setCorrecting(false); }} />
           ) : (
             <>
-              <dl className="divide-y divide-[#eef1ee] rounded-xl border border-[#e4e4e7] px-4 text-sm">
+              <dl className="divide-y divide-[#eef1ee] rounded-xl border border-[#e3e7e5] px-4 text-sm">
                 <Line label="Employee" value={`${selected.name} · ${selected.code}`} />
                 <Line label="Work date" value={selected.date} />
                 <Line label="Confirmed hours" value={selected.hours} />
@@ -285,8 +284,8 @@ function RecordsDirectory() {
                 <Line label="Record status" value={selected.status} />
               </dl>
               <div className="mt-4 flex justify-end gap-2">
-                <button type="button" className="h-10 rounded-lg border border-[#dce4de] bg-white px-4 text-sm font-medium text-[#162e25]" onClick={() => setSelected(null)}>Close</button>
-                <button type="button" className="h-10 rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => setCorrecting(true)}>Correct record</button>
+                <button type="button" className="h-9 rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm font-medium text-[#09090b]" onClick={() => setSelected(null)}>Close</button>
+                <button type="button" className="h-9 rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => setCorrecting(true)}>Correct record</button>
               </div>
             </>
           )}
@@ -335,32 +334,32 @@ function AddRecord({ past: startPast, onClose, onSaved }: { past: boolean; onClo
   return (
     <RecordDialog title={past ? "Add a past-period record" : "Add work record"} subtitle={past ? "Use the original work date and the current open payroll period." : `${portal.workspaceName} · ${cycleLabel}`} onClose={onClose} wide>
       <label className="block text-sm">
-        <span className="mb-1.5 block font-medium text-[#162e25]">Employee</span>
+        <span className="mb-1.5 block font-medium text-[#09090b]">Employee</span>
         <RecordFieldSelect ariaLabel="Employee" value={selectedLabel} options={options} onChange={(value) => {
           const person = employees.find((item) => `${item.name} · ${workRecordCode(item.id, item.code)}` === value);
           if (person) setEmployeeId(person.id);
         }} />
       </label>
       <div className="mt-4 block text-sm">
-        <span className="mb-1.5 block font-medium text-[#162e25]">{past ? "Original work date" : "Work date"}</span>
+        <span className="mb-1.5 block font-medium text-[#09090b]">{past ? "Original work date" : "Work date"}</span>
         <DateField format="full" value={date} onChange={setDate} />
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="text-sm">
-          <span className="mb-1.5 block font-medium text-[#162e25]">Confirmed hours</span>
-          <input className="h-11 w-full rounded-lg border border-[#dce4de] px-3 outline-none" value={hours} onChange={(event) => setHours(event.target.value)} />
+          <span className="mb-1.5 block font-medium text-[#09090b]">Confirmed hours</span>
+          <input className="h-11 w-full rounded-lg border border-[#e3e7e5] px-3 outline-none" value={hours} onChange={(event) => setHours(event.target.value)} />
         </label>
         <label className="text-sm">
-          <span className="mb-1.5 block font-medium text-[#162e25]">{past ? "Earnings (NGN)" : "Earned amount (NGN)"}</span>
-          <input className="h-11 w-full rounded-lg border border-[#dce4de] px-3 outline-none" inputMode="numeric" value={amount ? Number(amount).toLocaleString("en-NG") : ""} onChange={(event) => setAmount(event.target.value.replace(/\D/g, ""))} />
+          <span className="mb-1.5 block font-medium text-[#09090b]">{past ? "Earnings (NGN)" : "Earned amount (NGN)"}</span>
+          <input className="h-11 w-full rounded-lg border border-[#e3e7e5] px-3 outline-none" inputMode="numeric" value={amount ? Number(amount).toLocaleString("en-NG") : ""} onChange={(event) => setAmount(event.target.value.replace(/\D/g, ""))} />
         </label>
       </div>
       <RecordBanner>{past ? `${workMonth} is frozen. This record posts to ${cycleMonth} and retains its ${workMonth} work date.` : "Review the amount before adding it to this employee’s earnings."}</RecordBanner>
       {error ? <p className="mt-2 text-xs text-[#d92d20]">{error}</p> : null}
       {past ? null : <button type="button" className="mt-3 text-sm font-medium text-[#1a6849]" onClick={openPast}>Add a past-period record</button>}
       <div className="mt-4 flex justify-end gap-2">
-        <button type="button" className="h-10 rounded-lg border border-[#dce4de] bg-white px-4 text-sm font-medium text-[#162e25]" onClick={past ? () => { setPast(false); setEmployeeId(employees[0]?.id ?? ""); setDate("11 November 2026"); setHours("8.0"); setAmount("12000"); setError(""); } : onClose}>{past ? "Back" : "Cancel"}</button>
-        <button type="button" className="h-10 rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={save}>{past ? "Post record" : "Save record"}</button>
+        <button type="button" className="h-9 rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm font-medium text-[#09090b]" onClick={past ? () => { setPast(false); setEmployeeId(employees[0]?.id ?? ""); setDate("11 November 2026"); setHours("8.0"); setAmount("12000"); setError(""); } : onClose}>{past ? "Back" : "Cancel"}</button>
+        <button type="button" className="h-9 rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={save}>{past ? "Post record" : "Save record"}</button>
       </div>
     </RecordDialog>
   );
@@ -373,31 +372,31 @@ function CorrectForm({ record, onClose, onSaved }: { record: WorkRecord; onClose
   const [reason, setReason] = useState("Work hours revised in payroll records");
   return (
     <div>
-      <dl className="divide-y divide-[#eef1ee] rounded-xl border border-[#e4e4e7] px-4 text-sm">
+      <dl className="divide-y divide-[#eef1ee] rounded-xl border border-[#e3e7e5] px-4 text-sm">
         <Line label="Employee" value={`${record.name} · ${record.code}`} />
         <Line label="Work date" value={record.date} />
         <Line label="Previously confirmed" value={`${record.hours} hours · ${naira(record.amount)}`} />
       </dl>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <label className="text-sm">
-          <span className="mb-1.5 block font-medium text-[#162e25]">Revised hours</span>
-          <input className="h-11 w-full rounded-lg border border-[#dce4de] px-3 outline-none" value={hours} onChange={(event) => setHours(event.target.value)} />
+          <span className="mb-1.5 block font-medium text-[#09090b]">Revised hours</span>
+          <input className="h-11 w-full rounded-lg border border-[#e3e7e5] px-3 outline-none" value={hours} onChange={(event) => setHours(event.target.value)} />
         </label>
         <label className="text-sm">
-          <span className="mb-1.5 block font-medium text-[#162e25]">Revised earnings</span>
-          <span className="flex h-11 items-center rounded-lg border border-[#dce4de] px-3">
-            <span className="text-sm text-[#526459]">₦</span>
+          <span className="mb-1.5 block font-medium text-[#09090b]">Revised earnings</span>
+          <span className="flex h-11 items-center rounded-lg border border-[#e3e7e5] px-3">
+            <span className="text-sm text-[#646a6b]">₦</span>
             <input className="h-full w-full bg-transparent pl-1 outline-none" inputMode="numeric" value={amount ? Number(amount).toLocaleString("en-NG") : ""} onChange={(event) => setAmount(event.target.value.replace(/\D/g, ""))} />
           </span>
         </label>
       </div>
       <label className="mt-4 block text-sm">
-        <span className="mb-1.5 block font-medium text-[#162e25]">Reason for correction</span>
-        <input className="h-11 w-full rounded-lg border border-[#dce4de] px-3 outline-none" value={reason} onChange={(event) => setReason(event.target.value)} />
+        <span className="mb-1.5 block font-medium text-[#09090b]">Reason for correction</span>
+        <input className="h-11 w-full rounded-lg border border-[#e3e7e5] px-3 outline-none" value={reason} onChange={(event) => setReason(event.target.value)} />
       </label>
       <div className="mt-4 flex justify-end gap-2">
-        <button type="button" className="h-10 rounded-lg border border-[#dce4de] bg-white px-4 text-sm font-medium text-[#162e25]" onClick={onClose}>Cancel</button>
-        <button type="button" className="h-10 rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => { portal.correctRecord(record.id, { hours, amount: Number(amount) }); onSaved(); }}>Save changes</button>
+        <button type="button" className="h-9 rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm font-medium text-[#09090b]" onClick={onClose}>Cancel</button>
+        <button type="button" className="h-9 rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => { portal.correctRecord(record.id, { hours, amount: Number(amount) }); onSaved(); }}>Save changes</button>
       </div>
     </div>
   );
@@ -406,8 +405,8 @@ function CorrectForm({ record, onClose, onSaved }: { record: WorkRecord; onClose
 function Line({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2">
-      <dt className="text-[#526459]">{label}</dt>
-      <dd className="text-right font-medium text-[#0f2a1f]">{value}</dd>
+      <dt className="text-[#646a6b]">{label}</dt>
+      <dd className="text-right font-medium text-[#09090b]">{value}</dd>
     </div>
   );
 }
@@ -417,19 +416,19 @@ function ExportDialog({ records, onClose, onExport }: { records: boolean; onClos
   const filename = records ? (format === "csv" ? "work-records.csv" : "work-records.xlsx") : (format === "csv" ? "work-record-submissions.csv" : "work-record-submissions.xlsx");
   return (
     <RecordDialog title={records ? "Export work records" : "Export submissions"} onClose={onClose}>
-      <p className="text-sm font-medium text-[#162e25]">File format</p>
+      <p className="text-sm font-medium text-[#09090b]">File format</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {([["csv", "CSV (.csv)"], ["xlsx", "Excel (.xlsx)"]] as const).map(([value, label]) => (
-          <button key={value} type="button" className={cn("h-11 rounded-lg border px-3 text-sm", format === value ? "border-[#0f2a1f] bg-[#0f2a1f] font-medium text-white" : "border-[#dce4de] text-[#526459]")} onClick={() => setFormat(value)}>{label}</button>
+          <button key={value} type="button" className={cn("h-11 rounded-lg border px-3 text-sm", format === value ? "border-[#0f2a1f] bg-[#0f2a1f] font-medium text-white" : "border-[#e3e7e5] text-[#646a6b]")} onClick={() => setFormat(value)}>{label}</button>
         ))}
       </div>
-      <p className="mt-4 text-sm font-medium text-[#162e25]">File name</p>
-      <p className="mt-1 text-sm text-[#526459]">{filename}</p>
-      <p className="mt-4 text-sm font-medium text-[#162e25]">Included columns</p>
-      <p className="mt-1 text-sm text-[#526459]">{records ? "Employee ID, employee name, work date, hours, earnings, payroll period and record status" : "Submission, payroll period, date submitted, record count and status"}</p>
+      <p className="mt-4 text-sm font-medium text-[#09090b]">File name</p>
+      <p className="mt-1 text-sm text-[#646a6b]">{filename}</p>
+      <p className="mt-4 text-sm font-medium text-[#09090b]">Included columns</p>
+      <p className="mt-1 text-sm text-[#646a6b]">{records ? "Employee ID, employee name, work date, hours, earnings, payroll period and record status" : "Submission, payroll period, date submitted, record count and status"}</p>
       <div className="mt-4 flex justify-end gap-2">
-        <button type="button" className="h-10 rounded-lg border border-[#dce4de] px-4 text-sm" onClick={onClose}>Cancel</button>
-        <button type="button" className="h-10 rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => onExport(format)}>{format === "csv" ? "Export CSV" : "Export Excel"}</button>
+        <button type="button" className="h-9 rounded-[8px] border border-[#e3e7e5] px-4 text-sm" onClick={onClose}>Cancel</button>
+        <button type="button" className="h-9 rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => onExport(format)}>{format === "csv" ? "Export CSV" : "Export Excel"}</button>
       </div>
     </RecordDialog>
   );

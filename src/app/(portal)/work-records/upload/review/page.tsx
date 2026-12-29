@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { RecordBanner, RecordChip, RecordDialog, RecordFieldSelect, RecordHeading } from "@/components/portal/records-ui";
+import { RecordBanner, RecordChip, RecordDialog, RecordFieldSelect, RecordHeading, RecordIcon } from "@/components/portal/records-ui";
 import { usePortal } from "@/components/portal/store";
 
 export default function ReviewUploadPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading the spreadsheet…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading the spreadsheet…</p>}>
       <Review />
     </Suspense>
   );
@@ -82,18 +82,21 @@ function NovemberReview({ fixed, fixOpen, onFix, onClose }: { fixed: boolean; fi
       />
       {fixOpen ? (
         <RecordDialog title="Correct spreadsheet row" subtitle="Row 3 · November work records.xlsx" onClose={onClose} wide>
-          <p className="rounded-lg bg-[#fdebe8] px-3 py-2.5 text-sm text-[#b42318]">EMP020 does not match an employee at {portal.workspaceName}.</p>
+          <p className="flex items-start gap-2 rounded-[7px] bg-[#fdebe8] px-3 py-2.5 text-sm text-[#b42318]">
+            <RecordIcon name="error" className="mt-0.5 size-4 shrink-0" />
+            <span>{`EMP020 does not match an employee at ${portal.workspaceName}.`}</span>
+          </p>
           <label className="mt-4 block text-sm">
-            <span className="mb-1.5 block font-medium text-[#162e25]">Replace employee ID</span>
+            <span className="mb-1.5 block font-medium text-[#09090b]">Replace employee ID</span>
             <RecordFieldSelect ariaLabel="Replace employee ID" value="EMP002 · Tomi Adebayo" options={["EMP002 · Tomi Adebayo", "EMP001 · Ada Okafor", "EMP005 · Fatima Yusuf"]} onChange={() => undefined} />
           </label>
-          <dl className="mt-3 divide-y divide-[#eef1ee] rounded-xl border border-[#e4e4e7] px-4 text-sm">
+          <dl className="mt-3 divide-y divide-[#eef1ee] rounded-xl border border-[#e3e7e5] px-4 text-sm">
             <Row label="Work date" value="11 Nov 2026" />
             <Row label="Hours / earnings" value="6.0 hours · ₦9,000" />
           </dl>
           <div className="mt-4 flex justify-end gap-2">
-            <button type="button" className="h-10 rounded-lg border border-[#dce4de] px-4 text-sm" onClick={onClose}>Cancel</button>
-            <button type="button" className="h-10 rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => router.push("/work-records/upload/review?file=november&fixed=1")}>Revalidate row</button>
+            <button type="button" className="h-9 rounded-[8px] border border-[#e3e7e5] px-4 text-sm" onClick={onClose}>Cancel</button>
+            <button type="button" className="h-9 rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => router.push("/work-records/upload/review?file=november&fixed=1")}>Revalidate row</button>
           </div>
         </RecordDialog>
       ) : null}
@@ -111,7 +114,7 @@ function PastReview() {
       <div className="mt-4 max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead>
-            <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+            <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
               {["Employee", "Employee ID", "Work date", "Hours", "Earnings", "Status"].map((heading) => <th key={heading} className="px-3 py-2 font-medium">{heading}</th>)}
             </tr>
           </thead>
@@ -128,8 +131,8 @@ function PastReview() {
         </table>
       </div>
       <div className="mt-4 flex justify-end gap-2">
-        <Link href="/work-records/upload/past" className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm">Replace file</Link>
-        <button type="button" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => { portal.markRecordsSubmitted("past"); router.push("/work-records/all?posted=past"); }}>Post record</button>
+        <Link href="/work-records/upload/past" className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm">Replace file</Link>
+        <button type="button" className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={() => { portal.markRecordsSubmitted("past"); router.push("/work-records/all?posted=past"); }}>Post record</button>
       </div>
     </div>
   );
@@ -140,13 +143,13 @@ function Screen({ title, meta, summary, tone, headings, rows, onFixId, replaceHr
     <div className="px-4 py-4">
       <RecordHeading title={title} subtitle={meta} />
       {cardTitle ? (
-        <section className="mt-4 overflow-hidden rounded-2xl border border-[#e6e8e3]">
-          <h2 className="px-4 pt-3 font-semibold text-[#0f2a1f]">{cardTitle}</h2>
+        <section className="mt-4 overflow-hidden rounded-[10px] border border-[#e3e7e5]">
+          <h2 className="px-4 pt-3 font-semibold text-[#09090b]">{cardTitle}</h2>
           <div className="px-4"><RecordBanner tone={tone}>{summary}</RecordBanner></div>
           <div className="mt-3 max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
             <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
-                <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+                <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
                   {headings.map((heading) => <th key={heading} className="px-3 py-2 font-medium">{heading}</th>)}
                 </tr>
               </thead>
@@ -155,7 +158,7 @@ function Screen({ title, meta, summary, tone, headings, rows, onFixId, replaceHr
                   <tr key={row[0] + row[1]} className="border-t border-[#f0f2f0]">
                     {row.map((cell, index) => (
                       <td key={index} className="px-3 py-3">
-                        {headings[index] === "Validation" ? <RecordChip value={cell} /> : cell === "Fix row →" ? <button type="button" className="text-sm font-medium text-[#1a6849]" onClick={onFixId}>Fix row →</button> : cell}
+                        {headings[index] === "Validation" ? <RecordChip value={cell} /> : cell === "Fix row →" ? <button type="button" className="text-sm text-[#646a6b]" onClick={onFixId}>Fix row →</button> : cell}
                       </td>
                     ))}
                   </tr>
@@ -164,8 +167,8 @@ function Screen({ title, meta, summary, tone, headings, rows, onFixId, replaceHr
             </table>
           </div>
           <div className="mt-4 flex justify-end gap-2 px-4 pb-4">
-            <Link href={replaceHref} className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm">Replace file</Link>
-            {action.href ? <Link href={action.href} className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white">{action.label}</Link> : <button type="button" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={action.onClick}>{action.label}</button>}
+            <Link href={replaceHref} className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm">Replace file</Link>
+            {action.href ? <Link href={action.href} className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white">{action.label}</Link> : <button type="button" className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={action.onClick}>{action.label}</button>}
           </div>
         </section>
       ) : (
@@ -174,7 +177,7 @@ function Screen({ title, meta, summary, tone, headings, rows, onFixId, replaceHr
       <div className="mt-4 max-w-full overflow-x-auto overscroll-x-contain [&_th]:whitespace-nowrap">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead>
-            <tr className="bg-[#f7f7f5] text-xs text-[#71717a]">
+            <tr className="bg-[#f6f7f7] text-xs text-[#646a6b]">
               {headings.map((heading) => <th key={heading} className="px-3 py-2 font-medium">{heading}</th>)}
             </tr>
           </thead>
@@ -183,7 +186,7 @@ function Screen({ title, meta, summary, tone, headings, rows, onFixId, replaceHr
               <tr key={row[0] + row[1]} className="border-t border-[#f0f2f0]">
                 {row.map((cell, index) => (
                   <td key={index} className="px-3 py-3">
-                    {headings[index] === "Validation" ? <RecordChip value={cell} /> : cell === "Fix row →" ? <button type="button" className="text-sm font-medium text-[#1a6849]" onClick={onFixId}>Fix row →</button> : cell}
+                    {headings[index] === "Validation" ? <RecordChip value={cell} /> : cell === "Fix row →" ? <button type="button" className="text-sm text-[#646a6b]" onClick={onFixId}>Fix row →</button> : cell}
                   </td>
                 ))}
               </tr>
@@ -192,8 +195,8 @@ function Screen({ title, meta, summary, tone, headings, rows, onFixId, replaceHr
         </table>
       </div>
       <div className="mt-4 flex justify-end gap-2">
-        <Link href={replaceHref} className="inline-flex h-10 items-center rounded-lg border border-[#dce4de] bg-white px-4 text-sm">Replace file</Link>
-        {action.href ? <Link href={action.href} className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white">{action.label}</Link> : <button type="button" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={action.onClick}>{action.label}</button>}
+        <Link href={replaceHref} className="inline-flex h-9 items-center rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm">Replace file</Link>
+        {action.href ? <Link href={action.href} className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white">{action.label}</Link> : <button type="button" className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white" onClick={action.onClick}>{action.label}</button>}
       </div>
         </>
       )}
@@ -204,8 +207,8 @@ function Screen({ title, meta, summary, tone, headings, rows, onFixId, replaceHr
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2.5">
-      <dt className="text-[#526459]">{label}</dt>
-      <dd className="font-medium text-[#0f2a1f]">{value}</dd>
+      <dt className="text-[#646a6b]">{label}</dt>
+      <dd className="font-medium text-[#09090b]">{value}</dd>
     </div>
   );
 }

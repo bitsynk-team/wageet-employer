@@ -127,12 +127,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
     setExpanded(sectionFor(pathname));
   }
   const [profileOpen, setProfileOpen] = useState(false);
+  const profileMenu = profileOpen || (pathname === "/dashboard" && new URLSearchParams(search).get("menu") === "profile");
   const [signOutOpen, setSignOutOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [noticesOpen, setNoticesOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
   const title = titleFor(pathname);
-  const quietHeader = pathname === "/dashboard" || pathname.startsWith("/dashboard/notifications") || pathname.startsWith("/dashboard/payroll-close") || pathname.startsWith("/payroll") || pathname.startsWith("/transactions") || pathname.startsWith("/integrations") || pathname.startsWith("/settings");
+  const quietHeader = pathname === "/dashboard" || pathname.startsWith("/dashboard/notifications") || pathname.startsWith("/dashboard/payroll-close") || pathname.startsWith("/payroll") || pathname.startsWith("/transactions") || pathname.startsWith("/integrations") || pathname.startsWith("/settings") || pathname.startsWith("/roles") || pathname.startsWith("/access-policy");
   const crumb = crumbFor(pathname, portal, search);
   const closeBadge = pathname.startsWith("/dashboard/payroll-close") ? closeBadgeFor(portal, search) : pathname.startsWith("/transactions/salaries") ? salaryBadgeFor(portal, search) : null;
   const unread = portal.notices.filter((item) => !item.read).length;
@@ -148,7 +149,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </button>
       </div>
       <div className="border-b border-[#e7e9e9] px-3 py-4">
-        <button type="button" className="flex w-full items-center gap-2 text-left" onClick={() => setWorkspaceOpen((open) => !open)} aria-expanded={workspaceOpen}>
+        <button type="button" className={cn("flex w-full items-center text-left", portal.collapsed ? "justify-center" : "gap-2")} onClick={() => setWorkspaceOpen((open) => !open)} aria-expanded={workspaceOpen}>
           <img src="/icons/avatar.png" alt="" width={32} height={32} className="size-8 rounded-full" />
           {portal.collapsed ? null : (
             <>
@@ -246,19 +247,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </>
           )}
         </button>
-        {profileOpen ? (
-          <div className="absolute right-3 bottom-16 left-3 rounded-xl border border-[#e4e4e7] bg-white p-1 shadow-lg">
-            <Link href="/settings" className="block rounded-md px-2 py-2 text-sm hover:bg-[#eaf0ec]" onClick={() => { setProfileOpen(false); setMobileOpen(false); }}>
+        {profileMenu ? (
+          <div className={cn("absolute bottom-16 z-30 rounded-xl border border-[#e4e4e7] bg-white p-1 shadow-lg", portal.collapsed ? "left-3 w-[216px]" : "right-3 left-3")}>
+            <Link href="/settings" className="flex items-center gap-2 rounded-md px-2 py-2 text-sm whitespace-nowrap hover:bg-[#eaf0ec]" onClick={() => { setProfileOpen(false); setMobileOpen(false); }}>
+              <img src="/icons/settings/user.svg" alt="" className="size-4 shrink-0" />
               Profile & security
             </Link>
             <button
               type="button"
-              className="block w-full rounded-md px-2 py-2 text-left text-sm text-[#b42318] hover:bg-[#fdf2f0]"
+              className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm whitespace-nowrap text-[#b42318] hover:bg-[#fdf2f0]"
               onClick={() => {
                 setProfileOpen(false);
                 setSignOutOpen(true);
               }}
             >
+              <img src="/icons/logout-badge.svg" alt="" className="size-4 shrink-0" />
               Sign out
             </button>
           </div>
@@ -269,7 +272,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-svh bg-[#f8f8f8]">
-      <aside className={cn("sticky top-0 hidden h-svh shrink-0 border-r border-[#e7e9e9] lg:block", portal.collapsed ? "w-[72px]" : "w-60")}>{sidebar}</aside>
+      <aside className={cn("sticky top-0 z-20 hidden h-svh shrink-0 border-r border-[#e7e9e9] lg:block", portal.collapsed ? "w-[72px]" : "w-60")}>{sidebar}</aside>
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button type="button" className="absolute inset-0 bg-[#0f2a1f]/40" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />
@@ -442,6 +445,14 @@ function CloseBadge({ label, tone }: { label: string; tone: "green" | "blue" | "
 }
 
 function crumbFor(pathname: string, portal: ReturnType<typeof usePortal>, search: string) {
+  if (pathname.startsWith("/dashboard/notifications")) return { backHref: "/dashboard", parent: "Dashboard", current: "Notifications", middle: { href: "/dashboard/notifications", label: "Notifications" } };
+  if (pathname.startsWith("/dashboard/add-funds")) {
+    const step = new URLSearchParams(search).get("step");
+    if (step === "expired" || portal.fundingPhase === "expired") return { backHref: "/dashboard/add-funds", parent: "Dashboard", current: "Account expired", middle: { href: "/dashboard/add-funds", label: "Add funds" } };
+    if (step === "pending" || portal.fundingPhase === "confirming") return { backHref: "/dashboard/add-funds", parent: "Dashboard", current: "Transfer pending", middle: { href: "/dashboard/add-funds", label: "Add funds" } };
+    if (step === "transfer" || portal.fundingPhase === "transfer") return { backHref: "/dashboard/add-funds", parent: "Dashboard", current: "Transfer details", middle: { href: "/dashboard/add-funds", label: "Add funds" } };
+    return { backHref: "/dashboard", parent: "Dashboard", current: "Add funds" };
+  }
   if (pathname.startsWith("/dashboard/payroll-close")) {
     const scheduled = portal.salaryPayer === "wageet" && portal.salaryEnabled && portal.payrollPhase === "scheduled";
     return { backHref: "/payroll", parent: "Payroll runs", current: scheduled ? "Scheduled salaries" : "Payroll close" };
@@ -536,6 +547,51 @@ function crumbFor(pathname: string, portal: ReturnType<typeof usePortal>, search
     if (pathname.startsWith("/work-records/attention/conflict")) return { backHref: "/work-records/held", parent: "Work records", parentHref: "/work-records", current: "Compare work records" };
     if (pathname.startsWith("/work-records/confirmed")) return { backHref: "/work-records", parent: "Work records", parentHref: "/work-records", current: "Confirmed work records" };
     if (pathname.startsWith("/work-records/all") || pathname === "/work-records" || pathname.startsWith("/work-records/")) return { backHref: pathname === "/work-records" ? "/dashboard" : "/work-records", parent: "Work records", parentHref: "/work-records", current: "All work records" };
+  }
+  if (pathname.startsWith("/roles/permissions/new")) return { backHref: "/roles?tab=permissions", parent: "Roles & permissions", parentHref: "/roles", current: "Create permission set" };
+  if (pathname.startsWith("/roles/permissions/")) return { backHref: "/roles?tab=permissions", parent: "Roles & permissions", parentHref: "/roles", current: "Edit permission set" };
+  if (pathname === "/roles/new") return { backHref: "/roles", parent: "Roles & permissions", parentHref: "/roles", current: "Create role" };
+  if (pathname.startsWith("/roles/") && pathname.endsWith("/edit")) {
+    const id = pathname.slice("/roles/".length, -"/edit".length);
+    const role = portal.roles.find((item) => item.id === id);
+    return { backHref: `/roles/${id}`, parent: "Roles & permissions", parentHref: "/roles", current: role?.name ?? "Edit permissions" };
+  }
+  if (pathname.startsWith("/roles/")) {
+    const id = pathname.slice("/roles/".length);
+    const role = portal.roles.find((item) => item.id === id);
+    return { backHref: "/roles", parent: "Roles & permissions", parentHref: "/roles", current: role?.name ?? "Role" };
+  }
+  if (pathname.startsWith("/roles")) return { backHref: "/dashboard", parent: "Dashboard", current: "Roles & permissions" };
+  if (pathname.startsWith("/access-policy")) {
+    if (search.includes("from=setup")) return { backHref: "/get-started", parent: "Get Started", current: "Access policy" };
+    return { backHref: "/dashboard", parent: "Dashboard", current: "Access policy" };
+  }
+  if (pathname.startsWith("/get-started/records/review")) return { backHref: "/get-started/records", parent: "Get Started", parentHref: "/get-started", current: "Review spreadsheet", middle: { href: "/get-started?section=earnings", label: "Earnings & Funding" } };
+  if (pathname.startsWith("/get-started/records")) return { backHref: "/get-started?section=earnings", parent: "Get Started", parentHref: "/get-started", current: "Submit Work Records", middle: { href: "/get-started?section=earnings", label: "Earnings & Funding" } };
+  if (pathname.startsWith("/get-started/funding")) {
+    const params = new URLSearchParams(search);
+    if (params.get("accounts") === "1") return { backHref: "/get-started/funding", parent: "Get Started", current: "Create funding accounts" };
+    if (portal.fundingPhase === "expired") return { backHref: "/get-started", parent: "Get Started", current: "Your transfer account expired" };
+    if (portal.fundingPhase === "confirming") return { backHref: "/get-started", parent: "Get Started", current: "Confirming your transfer" };
+    if (portal.fundingPhase === "transfer") return { backHref: "/get-started", parent: "Get Started", current: "Transfer to your one-time account" };
+    return { backHref: "/get-started", parent: "Get Started", current: "Prepare funding" };
+  }
+  if (pathname.startsWith("/get-started/employees/results")) {
+    const demo = new URLSearchParams(search).get("demo");
+    if (demo === "correct" || demo === "corrected") return { backHref: "/get-started/employees?mode=sheet", parent: "Get Started", current: "Review spreadsheet" };
+    return { backHref: "/get-started?section=employees", parent: "Get Started", current: "Invitation results" };
+  }
+  if (pathname.startsWith("/get-started/employees")) {
+    const params = new URLSearchParams(search);
+    return { backHref: "/get-started?section=employees", parent: "Get Started", current: params.get("rows") === "3" ? "Invite 3 employees" : "Add Employees" };
+  }
+  if (pathname.startsWith("/get-started/banks")) return { backHref: "/get-started?section=employees", parent: "Get Started", current: "Complete Bank Details" };
+  if (pathname.startsWith("/get-started/organisation")) return { backHref: "/get-started", parent: "Get Started", current: "Organization Details" };
+  if (pathname.startsWith("/get-started/payroll")) return { backHref: "/get-started", parent: "Get Started", current: "Payroll Cycle" };
+  if (pathname === "/get-started") {
+    const section = new URLSearchParams(search).get("section");
+    if (section === "employees") return { backHref: "/get-started", parent: "Get Started", current: "Employees setup" };
+    if (section === "earnings") return { backHref: "/get-started", parent: "Get Started", current: "Earnings & Funding" };
   }
   return null;
 }

@@ -8,7 +8,7 @@ import { usePortal } from "@/components/portal/store";
 
 export default function PayrollSyncPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-sm text-[#526459]">Loading payroll sync…</p>}>
+    <Suspense fallback={<p className="p-6 text-sm text-[#646a6b]">Loading payroll sync…</p>}>
       <PayrollSync />
     </Suspense>
   );
@@ -33,13 +33,13 @@ function PayrollSync() {
         </dl>
         {held === 0 ? <RecordNote tone="green">All received rows have been reviewed.</RecordNote> : <RecordNote>Held records do not change the affected employee’s earnings until resolved.</RecordNote>}
         <RecordActions>
-          <Link href="/work-records/sync/history" className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#dce4de] bg-white px-4 text-sm text-[#0f2a1f]">
+          <Link href="/work-records/sync/history" className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[#e3e7e5] bg-white px-4 text-sm text-[#09090b]">
             <RecordIcon name="clock" />
             Delivery history
           </Link>
           <OutlineLink href="/work-records">Work records</OutlineLink>
           <OutlineLink href="/work-records/sync/connect">Edit schedule</OutlineLink>
-          {held === 0 ? null : <Link href="/work-records/held" className="inline-flex h-10 items-center rounded-lg bg-[#0f2a1f] px-4 text-sm font-bold text-[#fffff4]">Review {held} held rows</Link>}
+          {held === 0 ? null : <Link href="/work-records/held" className="inline-flex h-9 items-center rounded-[8px] bg-[#0f2a1f] px-4 text-sm font-medium text-white">Review {held} held rows</Link>}
         </RecordActions>
       </RecordCard>
     </div>

@@ -18,6 +18,8 @@ import {
   roles as seedRoles,
   team as seedTeam,
   permissionSets as seedPermissionSets,
+  accountantRole,
+  kelechiInvite,
   sources,
   transactions as seedTransactions,
   workspace,
@@ -44,6 +46,7 @@ type PortalStore = {
   payroll: Payroll;
   policy: Policy;
   scheduledPolicy: Policy | null;
+  hasCurrentPolicy: boolean;
   employees: Employee[];
   transactions: Transaction[];
   roles: Role[];
@@ -151,6 +154,7 @@ type PortalStore = {
   femiMatched: boolean;
   matchFemi: () => void;
   salarySetupStarted: boolean;
+  salarySkipped: boolean;
   startSalarySetup: () => void;
   skipSalarySetup: () => void;
   reviewLock: boolean;
@@ -175,6 +179,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const [team, setTeam] = useState(seedTeam);
   const [permissionSets, setPermissionSets] = useState(seedPermissionSets);
   const [scheduledPolicy, setScheduledPolicy] = useState<Policy | null>({ ...seedPolicy, percentage: 55 });
+  const [hasCurrentPolicy, setHasCurrentPolicy] = useState(true);
   const [requests, setRequests] = useState(seedRequests);
   const [notices, setNotices] = useState(seedNotices);
   const [integrations, setIntegrations] = useState(seedIntegrations);
@@ -204,6 +209,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const [approver, setApproverState] = useState<"Shai Hulud" | "Bola Adebayo">("Shai Hulud");
   const [femiMatched, setFemiMatched] = useState(true);
   const [salarySetupStarted, setSalarySetupStarted] = useState(false);
+  const [salarySkipped, setSalarySkipped] = useState(false);
   const [reviewLock, setReviewLock] = useState(false);
 
   function movePhase(value: PayrollPhase) {
@@ -224,6 +230,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       payroll,
       policy,
       scheduledPolicy,
+      hasCurrentPolicy,
       employees,
       transactions,
       roles,
@@ -295,6 +302,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         if (next.tenureDays < 0) return "Employment duration cannot be negative.";
         if (next.maxRequests < 1) return "Enter at least one withdrawal.";
         setPolicy(next);
+        setHasCurrentPolicy(true);
         setPolicySaved(true);
         setToast({ message: "Access policy saved. Withdrawals stay off until funding is complete." });
         return null;
@@ -313,7 +321,11 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       },
       cancelSchedule: () => {
         setScheduledPolicy(null);
-        setToast({ message: "Scheduled policy cancelled. The current policy stays in place." });
+        setToast({
+          message: hasCurrentPolicy
+            ? "Scheduled policy cancelled. The current policy stays in place."
+            : "Scheduled policy cancelled. Employees have no access policy until you schedule one.",
+        });
       },
       saveProfile: (next) => {
         if (next.name.trim().length < 2) return;
@@ -703,6 +715,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setSalaryFinal(finalAmounts);
         setSalaryEnabled(true);
         setSalarySetupStarted(true);
+        setSalarySkipped(false);
         movePhase(source === "file" ? "upload" : "approval");
         setToast({ message: "Salary payments by Wageet are enabled." });
       },
@@ -741,9 +754,14 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         setToast({ message: "Femi Balogun is matched to EMP-0126." });
       },
       salarySetupStarted,
-      startSalarySetup: () => setSalarySetupStarted(true),
+      salarySkipped,
+      startSalarySetup: () => {
+        setSalarySetupStarted(true);
+        setSalarySkipped(false);
+      },
       skipSalarySetup: () => {
         setSalarySetupStarted(false);
+        setSalarySkipped(true);
         setSalaryPayerState("organisation");
         setSalaryEnabled(false);
         movePhase("ready");
@@ -777,6 +795,27 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
             }),
           );
         }
+        if (patch.policyView === "empty") {
+          setHasCurrentPolicy(false);
+          setScheduledPolicy(null);
+        } else if (patch.policyView === "first") {
+          setHasCurrentPolicy(false);
+          setScheduledPolicy({ ...seedPolicy });
+        } else if (patch.policyView === "default") {
+          setHasCurrentPolicy(true);
+          setPolicy(seedPolicy);
+          setScheduledPolicy({ ...seedPolicy, percentage: 55 });
+        }
+        if (patch.rolesTeam === "first") {
+          setRoles(seedRoles);
+          setTeam(seedTeam.filter((member) => member.roleId === "owner"));
+        } else if (patch.rolesTeam === "pending") {
+          setRoles([...seedRoles.filter((role) => role.id !== "accountant"), accountantRole]);
+          setTeam([...seedTeam.filter((member) => member.id !== "kelechi"), kelechiInvite]);
+        } else if (patch.rolesTeam === "default") {
+          setRoles(seedRoles);
+          setTeam(seedTeam);
+        }
         if (patch.heldReview !== undefined) {
           setOpenAttention((current) => {
             const rest = current.filter((item) => item.source !== "Payroll sync");
@@ -788,6 +827,61 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
         }
         if (patch.salaryPayer === "wageet") setSalarySetupStarted(true);
         if (patch.salaryPayer === "organisation") setSalarySetupStarted(false);
+        if (patch.orgSaved !== undefined) setOrgSaved(patch.orgSaved);
+        if (patch.payrollSaved !== undefined) setPayrollSaved(patch.payrollSaved);
+        if (patch.policySaved !== undefined) setPolicySaved(patch.policySaved);
+        if (patch.employeesAdded !== undefined) setEmployeesAdded(patch.employeesAdded);
+        if (patch.banksReady !== undefined) setBanksReady(patch.banksReady);
+        if (patch.recordsSubmitted !== undefined) setRecordsSubmitted(patch.recordsSubmitted);
+        if (patch.salarySetupStarted !== undefined) setSalarySetupStarted(patch.salarySetupStarted);
+        if (patch.salarySkipped !== undefined) setSalarySkipped(patch.salarySkipped);
+        if (patch.invitationDemo === "empty") {
+          setInvitationResults([]);
+          setEmployeesAdded(false);
+        } else if (patch.invitationDemo === "complete") {
+          setInvitationResults([
+            { email: "ada@acmefoods.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verified", row: 2 },
+            { email: "tomi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verified", row: 3 },
+          ]);
+          setEmployeesAdded(true);
+        } else if (patch.invitationDemo === "corrected") {
+          setInvitationResults([
+            { email: "ada@acmefoods.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verified", row: 2 },
+            { email: "tomi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Missing", row: 3 },
+            { email: "ngozi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Incomplete", row: 4 },
+            { email: "sam@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verification failed", row: 5 },
+            { email: "femi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Missing", row: 6 },
+          ]);
+          setEmployeesAdded(true);
+        } else if (patch.invitationDemo === "partial") {
+          setInvitationResults([
+            { email: "ada@acmefoods.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verified", row: 2 },
+            { email: "tomi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Missing", row: 3 },
+            { email: "ngozi@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Incomplete", row: 4 },
+            { email: "sam@example.com", start: "02 Nov 2026", status: "Invite Sent", bank: "Verification failed", row: 5 },
+            { email: "femi@example.com", start: "Missing", status: "Needs correction", bank: "Missing", row: 6 },
+          ]);
+          setEmployeesAdded(true);
+        }
+        if (patch.setupBanksDemo === "ready") {
+          setSetupBanks([
+            { email: "ada@acmefoods.com", invitation: "Invitation sent", details: "Access Bank · •••• 6789", bankStatus: "Verified" },
+            { email: "sam@acmefoods.com", invitation: "Invitation sent", details: "GTBank · •••• 6791", bankStatus: "Verified" },
+          ]);
+          setBanksReady(true);
+        } else if (patch.setupBanksDemo === "pending") {
+          setSetupBanks([
+            { email: "ada@acmefoods.com", invitation: "Invitation sent", details: "Access Bank · •••• 6789", bankStatus: "Verification pending" },
+            { email: "sam@acmefoods.com", invitation: "Invitation sent", details: "Access Bank · •••• 6791", bankStatus: "Verification failed" },
+          ]);
+          setBanksReady(false);
+        } else if (patch.setupBanksDemo === "default") {
+          setSetupBanks([
+            { email: "ada@acmefoods.com", invitation: "Invitation sent", details: "Not provided", bankStatus: "Not added" },
+            { email: "sam@acmefoods.com", invitation: "Invitation sent", details: "Access Bank · •••• 6791", bankStatus: "Verification failed" },
+          ]);
+          setBanksReady(false);
+        }
       },
     }),
     [
@@ -815,6 +909,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       payrollNotice,
       permissionSets,
       policy,
+      hasCurrentPolicy,
       policySaved,
       profile,
       records,
@@ -837,6 +932,7 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
       approver,
       femiMatched,
       salarySetupStarted,
+      salarySkipped,
       reviewLock,
     ],
   );
